@@ -1,0 +1,8 @@
+# Python bytecode from the helper
+__pycache__/
+*.pyc
+
+# Temporary files from config validation and editors
+.umbriel-settings-*.toml
+*.swp
+*~

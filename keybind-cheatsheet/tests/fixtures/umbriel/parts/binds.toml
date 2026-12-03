@@ -1,0 +1,6 @@
+[keybinds]
+"Mod+1" = "workspace-switch 1" # "Workspace 1"
+"Mod+Shift+1" = { action = "window-move-to-workspace 1", repeat = false }
+"Mod+Space" = { action = "overview-open", release = "overview-close", repeat = false }
+"XF86AudioRaiseVolume" = { action = "spawn wpctl set-volume @DEFAULT_AUDIO_SINK@ 5%+", allow_when_locked = true }
+"Mod+WheelUp" = { action = "workspace-previous", cooldown_ms = 150 }

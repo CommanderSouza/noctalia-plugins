@@ -1,0 +1,25 @@
+# Umbriel fixture: [general] mod_key, required and optional includes, and the
+# supported [keybinds] value forms.
+
+[include]
+files = ["parts/binds.toml"]
+
+[include.optional]
+files = ["parts/missing.toml"]
+
+[general]
+mod_key = "Alt"
+
+[keybinds]
+# Applications
+"Mod+Return" = { action = "spawn kitty", repeat = false } # "Terminal"
+"Mod+Q" = { action = "window-close", repeat = false } # "Close window"
+"Mod+H" = "window-focus-left"
+"Mod" = "spawn noctalia msg panel-toggle launcher" # "Launcher"
+# "Mod+X" = "spawn not-a-bind"
+"Mod+B" = "spawn sh -c \"echo hello\"" # "Echo"
+"Mod+Escape" = 'session-quit'
+
+# Submaps
+"Mod+S" = { action = "submap screencapture", repeat = false }
+"submap[resize],Mod+H" = { release = "submap reset" }
