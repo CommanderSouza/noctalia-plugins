@@ -24,3 +24,14 @@ noctalia msg plugins source add my-plugins-git git https://git.disroot.org/souza
 
 Do not remove the existing `my-plugins` path source until the Git source has
 installed and enabled the desired plugin IDs.
+
+## Credits
+
+Thanks to these open source projects:
+
+- [Keybind Cheatsheet](https://noctalia.dev/plugins/community/keybind-cheatsheet) by kenn (MIT), itself inspired by the [Noctalia v4 Keybind Cheatsheet](https://github.com/4rmcyt/noctalia-plugins/tree/main/keybind-cheatsheet) by [blackbartblues](https://github.com/blackbartblues): base of `keybind-cheatsheet/`.
+- [Umbriel Settings](https://github.com/0rz0rz0rz/Umbriel-Settings) by 0rz0rz0rz (MIT): base of `umbriel-settings/`.
+- VM Manager by tiobaka (MIT): base of `vm-manager/`.
+- [Noctalia community plugins](https://github.com/noctalia-dev/community-plugins): the repository layout and catalog script this source follows.
+
+Each fork keeps its upstream license file.
