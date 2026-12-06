@@ -3,7 +3,7 @@ name = "Keybind Cheatsheet"
 version = "0.3.4"
 plugin_api = 43
 author = "kenn"
-license = "MIT"
+license = "GPL-3.0-or-later"
 
 tags = ["bar", "panel", "utility", "system", "language", "hyprland", "mangowc", "niri", "umbriel"]
 icon = "keyboard"

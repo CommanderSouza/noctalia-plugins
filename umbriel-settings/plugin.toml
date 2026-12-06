@@ -3,7 +3,7 @@ name = "Umbriel Settings (fork)"
 version = "0.2.1"
 plugin_api = 43
 author = "0rz0rz0rz"
-license = "MIT"
+license = "GPL-3.0-or-later"
 icon = "settings"
 description = "Edit every Umbriel setting, rule and keybind, plus XDG user folders and default apps, with review and backups."
 # Every command the plugin runs (community rule); gio, xdg-open and notify-send are optional (README Requirements).

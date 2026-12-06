@@ -25,6 +25,10 @@ noctalia msg plugins source add my-plugins-git git https://git.disroot.org/souza
 Do not remove the existing `my-plugins` path source until the Git source has
 installed and enabled the desired plugin IDs.
 
+## License
+
+My changes, and the plugins as distributed here, are free software under the GNU General Public License, version 3 or (at your option) any later version. See [LICENSE](LICENSE). The upstream code each folder is based on keeps its MIT notice in that folder.
+
 ## Credits
 
 Thanks to these open source projects:
@@ -33,5 +37,3 @@ Thanks to these open source projects:
 - [Umbriel Settings](https://github.com/0rz0rz0rz/Umbriel-Settings) by 0rz0rz0rz (MIT): base of `umbriel-settings/`.
 - VM Manager by tiobaka (MIT): base of `vm-manager/`.
 - [Noctalia community plugins](https://github.com/noctalia-dev/community-plugins): the repository layout and catalog script this source follows.
-
-Each fork keeps its upstream license file.
