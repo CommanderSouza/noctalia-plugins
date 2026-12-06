@@ -37,8 +37,8 @@ tags = ["umbriel", "panel", "bar", "system", "utility"]
 [[plugin]]
 id = "ricardo/vm-manager"
 name = "VM Manager (fork)"
-version = "0.1.2"
-updated_at = 1796134596
+version = "0.2.0"
+updated_at = 1796562355
 added_at = 1796134596
 author = "tiobaka"
 license = "MIT"

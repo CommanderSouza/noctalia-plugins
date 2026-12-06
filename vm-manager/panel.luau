@@ -1,5 +1,5 @@
 --!nonstrict
--- panel.luau — VM manager panel: list VMs and drive start/shutdown/force-off/console.
+-- panel.luau — VM manager panel: list VMs and drive start/shutdown/reboot/force-off/console.
 --
 -- The panel never talks to virsh itself. It pushes { action, name } onto the
 -- "vm_action" state channel; the service performs the command and re-publishes.
@@ -24,6 +24,11 @@ local function sendAction(action, name)
 	noctalia.state.set("vm_action", { action = action, name = name })
 end
 
+-- Reboot and Force Off can lose the guest's unsaved work, so they ask first:
+-- the card shows a confirm row instead of its actions. Keyed by VM name.
+local NEEDS_CONFIRM = { reboot = true, ["force-off"] = true }
+local confirming = {}
+
 local function stateColor(state)
 	if state == "running" then
 		return "primary"
@@ -37,6 +42,7 @@ local function actionButton(action, name, disabled)
 	local spec = {
 		start = { glyph = "player-play", label = noctalia.tr("panel.start"), variant = "primary" },
 		shutdown = { glyph = "power", label = noctalia.tr("panel.shutdown"), variant = "default" },
+		reboot = { glyph = "refresh", label = noctalia.tr("panel.reboot"), variant = "default" },
 		["force-off"] = { glyph = "x", label = noctalia.tr("panel.force_off"), variant = "destructive" },
 		suspend = { glyph = "player-pause", label = noctalia.tr("panel.suspend"), variant = "default" },
 		resume = { glyph = "player-play", label = noctalia.tr("panel.resume"), variant = "primary" },
@@ -55,8 +61,40 @@ local function actionButton(action, name, disabled)
 		controlSize = "sm",
 		enabled = not disabled,
 		onClick = function()
-			sendAction(action, name)
+			if NEEDS_CONFIRM[action] then
+				confirming[name] = action
+				rerender()
+			else
+				sendAction(action, name)
+			end
 		end,
+	})
+end
+
+local function confirmRow(name, action)
+	local key = action == "reboot" and "panel.confirm_reboot" or "panel.confirm_force_off"
+	return ui.row({ align = "center", gap = 4 }, {
+		ui.label({ text = noctalia.tr(key), fontSize = 12, color = "on_surface_variant", flexGrow = 1, maxLines = 2 }),
+		ui.button({
+			text = action == "reboot" and noctalia.tr("panel.reboot") or noctalia.tr("panel.force_off"),
+			fontSize = 14,
+			variant = "destructive",
+			controlSize = "sm",
+			onClick = function()
+				confirming[name] = nil
+				sendAction(action, name)
+			end,
+		}),
+		ui.button({
+			text = noctalia.tr("panel.cancel"),
+			fontSize = 14,
+			variant = "ghost",
+			controlSize = "sm",
+			onClick = function()
+				confirming[name] = nil
+				rerender()
+			end,
+		}),
 	})
 end
 
@@ -64,7 +102,7 @@ local function actionsFor(state)
 	if state == "shut off" then
 		return { "start" }
 	elseif state == "running" then
-		return { "shutdown", "suspend", "force-off", "console" }
+		return { "shutdown", "reboot", "suspend", "force-off", "console" }
 	elseif state == "paused" then
 		return { "resume", "force-off", "console" }
 	end
@@ -134,6 +172,13 @@ local function vmCard(vm)
 	end
 	table.insert(actionRow, autostartButton(vm, isBusy))
 
+	-- A pending confirm no longer applies once the state changed under it.
+	local pending = confirming[vm.name]
+	if pending ~= nil and (isBusy or not table.find(actionsFor(vm.state), pending)) then
+		confirming[vm.name] = nil
+		pending = nil
+	end
+
 	local statusText = vm.state or "unknown"
 	local statusColor = stateColor(vm.state)
 	if isBusy then
@@ -154,7 +199,7 @@ local function vmCard(vm)
 			ui.label({ text = vm.name, fontSize = 14, fontWeight = "bold", color = "on_surface", flexGrow = 1 }),
 			ui.label({ text = statusText, fontSize = 11, color = statusColor }),
 		}),
-		ui.row({ align = "center", gap = 4 }, actionRow),
+		pending and confirmRow(vm.name, pending) or ui.row({ align = "center", gap = 4 }, actionRow),
 	})
 end
 

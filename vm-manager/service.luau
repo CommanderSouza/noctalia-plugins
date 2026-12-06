@@ -217,6 +217,8 @@ local function runVMAction(action, name)
 		cmd = { "virsh", "--connect", connectUri(), "start", name }
 	elseif action == "shutdown" then
 		cmd = { "virsh", "--connect", connectUri(), "shutdown", name }
+	elseif action == "reboot" then
+		cmd = { "virsh", "--connect", connectUri(), "reboot", name }
 	elseif action == "force-off" then
 		cmd = { "virsh", "--connect", connectUri(), "destroy", name }
 	elseif action == "suspend" then

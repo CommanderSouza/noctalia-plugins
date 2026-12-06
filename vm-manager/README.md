@@ -4,7 +4,7 @@
 > (`gigogne --connect URI --console NAME`) instead of virt-viewer.
 
 Manage QEMU/KVM virtual machines from the Noctalia bar: a live running/total
-widget, a panel with start/shutdown/suspend/resume/force-off/console actions,
+widget, a panel with start/shutdown/reboot/suspend/resume/force-off/console actions,
 and per-VM libvirt autostart (start on boot).
 
 ## Plugin
@@ -44,9 +44,12 @@ noctalia msg panel-toggle ricardo/vm-manager:manager
 
 The panel lists one card per VM with state-aware actions:
 
-- `running` → Shutdown, Suspend, Force Off, Console
+- `running` → Shutdown, Reboot, Suspend, Force Off, Console
 - `paused` → Resume, Force Off, Console
 - `shut off` → Start
+
+Reboot and Force Off ask first: the card shows a confirm row, since the guest may lose
+unsaved work.
 
 Right-click the gear button on each card to open the **Autostart** menu:
 
