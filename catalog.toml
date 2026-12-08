@@ -11,8 +11,8 @@
 [[plugin]]
 id = "kenn/keybind-cheatsheet"
 name = "Keybind Cheatsheet"
-version = "0.3.4"
-updated_at = 1795115306
+version = "0.3.5"
+updated_at = 1796738252
 added_at = 1795115306
 author = "kenn"
 license = "GPL-3.0-or-later"
