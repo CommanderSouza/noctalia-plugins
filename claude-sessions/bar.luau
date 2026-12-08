@@ -12,6 +12,59 @@ local MAX_DOTS = 8
 -- snapshot), which turned the dots into a row on a vertical bar whenever the sessions changed.
 local VERTICAL = barWidget.isVertical()
 
+-- ── Animated icon (fork change, after lowcache/claude-companion's bar pulse) ─────────────────────
+-- The icon follows the most urgent session and its colour breathes: a raised-cosine brightness glow
+-- whose tempo grows with urgency, snapped to a bright flash on every state change. The bar ignores
+-- 8-digit alpha, so the glow scales a 6-digit #RRGGBB accent toward black instead.
+local VISUAL = {
+  none    = { glyph = "brain",        color = "on_surface_variant" },
+  idle    = { glyph = "robot",        color = "secondary", period = 8.0 },
+  busy    = { glyph = "brain",        color = "primary",   period = 5.0 },
+  tool    = { glyph = "tool",         color = "secondary", period = 5.0 },
+  done    = { glyph = "bell",         color = "primary",   period = 5.5 },
+  waiting = { glyph = "bell-ringing", color = "error",     period = 3.0 },
+}
+local TICK_MS, IDLE_TICK_MS = 60, 1000 -- ~16 fps while breathing; a slow tick otherwise
+local BMIN, BMAX = 0.45, 1.0
+local DONE_MS = 60000 -- how long the "finished" bell stays after a turn ends
+local accents = {}
+local iconState, phase, ticks = "none", 0, 0
+local lastStatus, doneAt = {}, 0
+local rest, restVertical = {}, false
+
+local function resolveAccents()
+  for name in VISUAL do
+    local role = VISUAL[name].color
+    local c = noctalia.getColor(role)
+    accents[role] = type(c) == "string" and c:match("^#(%x%x%x%x%x%x)") or accents[role]
+  end
+end
+
+local function glowColor(v)
+  local rgb = accents[v.color]
+  if not v.period or not rgb then return v.color end
+  local t = phase % v.period
+  local b = BMIN + (BMAX - BMIN) * (0.5 - 0.5 * math.cos(t / v.period * 2 * math.pi))
+  local function ch(i) return math.clamp(math.floor((tonumber(rgb:sub(i, i + 1), 16) or 0) * b + 0.5), 0, 255) end
+  return string.format("#%02X%02X%02X", ch(1), ch(3), ch(5))
+end
+
+local function paint()
+  local v = VISUAL[iconState]
+  local children = { ui.glyph({ name = v.glyph, size = 15, color = glowColor(v) }) }
+  for _, n in ipairs(rest) do children[#children + 1] = n end
+  local props = { gap = 4, align = "center" }
+  barWidget.render(restVertical and ui.column(props, children) or ui.row(props, children))
+end
+
+local function setIconState(state)
+  if state ~= iconState then
+    iconState = state
+    phase = (VISUAL[state].period or 0) / 2 -- start at peak brightness: a flash on every change
+    noctalia.setUpdateInterval(VISUAL[state].period and TICK_MS or IDLE_TICK_MS)
+  end
+end
+
 local function resetsIn(ms)
   local left = ms and ms > noctalia.nowMs() and math.floor((ms - noctalia.nowMs()) / 60000) or nil
   if not left then return nil end
@@ -71,9 +124,16 @@ local function render()
   for _, a in ipairs(accounts) do labels[a.dir] = a.label end
 
   local busy, waiting, rows = 0, 0, {}
+  local tool, seen = false, {}
   for _, s in ipairs(sessions) do
     if s.status == "busy" then busy += 1 elseif s.status == "waiting" then waiting += 1 end
     local d = s.d or {}
+    if s.status == "busy" and d.tool and d.tool ~= "" then tool = true end
+    local key = s.pid or s.name
+    if key then
+      if lastStatus[key] == "busy" and s.status == "idle" then doneAt = noctalia.nowMs() end
+      seen[key] = s.status
+    end
     local what = s.status == "waiting" and (s.waitingFor ~= "" and s.waitingFor or "needs input")
       or s.status == "busy" and (d.tool or "working") or "idle"
     local title = d.title or s.name
@@ -86,11 +146,12 @@ local function render()
     rows[#rows + 1] = { (multi and `[{labels[r.account] or "?"}] ` or "") .. r.title .. " (elsewhere)", what }
   end
 
+  lastStatus = seen
+
   local vertical = VERTICAL
-  local children = {
-    ui.glyph({ name = waiting > 0 and "bell-ringing" or "brain", size = 15,
-      color = waiting > 0 and "error" or busy > 0 and "primary" or "on_surface_variant" }),
-  }
+  -- children[1] stands in for the animated icon, which paint() adds; it keeps the
+  -- "#children > 1" divider checks below working unchanged.
+  local children = { false }
   local function divider()
     children[#children + 1] = ui.box({ width = vertical and 10 or 1, height = vertical and 1 or 10, fill = "outline_variant/0.6" })
   end
@@ -153,8 +214,12 @@ local function render()
       end
     end
   end
-  local props = { gap = 4, align = "center" }
-  barWidget.render(vertical and ui.column(props, children) or ui.row(props, children))
+  rest, restVertical = {}, vertical
+  for i = 2, #children do rest[#rest + 1] = children[i] end
+  setIconState(waiting > 0 and "waiting" or busy > 0 and (tool and "tool" or "busy")
+    or #sessions == 0 and "none"
+    or noctalia.nowMs() - doneAt < DONE_MS and "done" or "idle")
+  paint()
 
   if #rows == 0 then rows[1] = { "Claude", "no sessions" } end
   for _, a in ipairs(accounts) do
@@ -170,7 +235,22 @@ end
 noctalia.state.watch("sessions", function(v) sessions = v or {}; render() end)
 noctalia.state.watch("accounts", function(v) accounts = v or {}; render() end)
 noctalia.state.watch("elsewhere", function(v) elsewhere = v or {}; render() end)
+-- Breath clock: advance the phase and repaint only the icon; the session data is cached in `rest`.
+function update()
+  local v = VISUAL[iconState]
+  noctalia.setUpdateInterval(v.period and TICK_MS or IDLE_TICK_MS) -- re-armed every tick, as in claude-companion
+  ticks += 1
+  if ticks % 128 == 1 then resolveAccents() end -- follow theme changes
+  if iconState == "done" and noctalia.nowMs() - doneAt >= DONE_MS then return render() end
+  if v.period then
+    phase += TICK_MS / 1000
+    paint()
+  end
+end
+
 function onClick() noctalia.togglePanel("lfdominguez/claude-sessions:panel") end
 -- `noctalia msg plugin lfdominguez/claude-sessions:bar focused click` toggles the panel (e.g. from a keybind)
 function onIpc(ev) if ev == "click" then onClick() end end
+resolveAccents()
+noctalia.setUpdateInterval(IDLE_TICK_MS)
 render()
