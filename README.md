@@ -9,6 +9,7 @@ local forks; their original IDs are retained to preserve existing settings.
 | `keybind-cheatsheet/` | `kenn/keybind-cheatsheet` |
 | `umbriel-settings/` | `ricardo/umbriel-settings` |
 | `vm-manager/` | `ricardo/vm-manager` |
+| `claude-sessions/` | `lfdominguez/claude-sessions` |
 
 `catalog.toml` is generated from the manifests and is required by Noctalia
 when this repository is used as a Git source. After a manifest/version change,
@@ -36,4 +37,5 @@ Thanks to these open source projects:
 - [Keybind Cheatsheet](https://noctalia.dev/plugins/community/keybind-cheatsheet) by kenn (MIT), itself inspired by the [Noctalia v4 Keybind Cheatsheet](https://github.com/4rmcyt/noctalia-plugins/tree/main/keybind-cheatsheet) by [blackbartblues](https://github.com/blackbartblues): base of `keybind-cheatsheet/`.
 - [Umbriel Settings](https://github.com/0rz0rz0rz/Umbriel-Settings) by 0rz0rz0rz (MIT): base of `umbriel-settings/`.
 - VM Manager by tiobaka (MIT): base of `vm-manager/`.
+- [Claude Sessions](https://noctalia.dev/plugins/community/claude-sessions) by lfdominguez (MIT): base of `claude-sessions/`. The fork opens sessions in their own kitty window with the `claude-code` app ID instead of a tab in an existing kitty.
 - [Noctalia community plugins](https://github.com/noctalia-dev/community-plugins): the repository layout and catalog script this source follows.
