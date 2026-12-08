@@ -26,6 +26,7 @@ local VISUAL = {
 }
 local TICK_MS, IDLE_TICK_MS = 60, 1000 -- ~16 fps while breathing; a slow tick otherwise
 local BMIN, BMAX = 0.45, 1.0
+local SPEED = 3.0 -- breath speed multiplier, the breath_speed Ricardo used in claude-companion
 local DONE_MS = 60000 -- how long the "finished" bell stays after a turn ends
 local accents = {}
 local iconState, phase, ticks = "none", 0, 0
@@ -243,7 +244,7 @@ function update()
   if ticks % 128 == 1 then resolveAccents() end -- follow theme changes
   if iconState == "done" and noctalia.nowMs() - doneAt >= DONE_MS then return render() end
   if v.period then
-    phase += TICK_MS / 1000
+    phase += TICK_MS / 1000 * SPEED
     paint()
   end
 end
