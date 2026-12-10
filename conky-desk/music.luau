@@ -1,6 +1,7 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
 local online = require("./online.luau")
+local tree = require("./tree.luau")
 
 local WIDTH = noctalia.getConfig("width") or 320
 local FONT = noctalia.getConfig("font_family") or "monospace"
@@ -80,16 +81,16 @@ end
 function update()
   local player = noctalia.mediaPlayer()
   local active = player and player.title ~= "" and player.status ~= "Stopped"
-  local heading = ui.row({ width = WIDTH, gap = 8, align = "center" }, {
-    glyph("music", "primary"), ui.label({ text = "NOW PLAYING", fontFamily = FONT, fontSize = 12, color = "primary", shadow = true }),
-    ui.box({ width = 1, flexGrow = 1, height = 1, fill = "outline_variant" }),
+  local heading = ui.row({ gap = 6, align = "center" }, {
+    ui.box({ width = 6 }), glyph("music", "primary"),
+    ui.label({ text = "NOW PLAYING", fontFamily = FONT, fontSize = 12, color = "primary", shadow = true }),
   })
-  local rows = { heading }
+  local rows = {}
   if not active then
     coverPath("")
     online.lyrics(nil, "", ONLINE_LYRICS, noctalia.nowMs())
     table.insert(rows, label("Nothing playing", WIDTH))
-    desktopWidget.render(ui.column({ width = WIDTH, gap = 6 }, rows))
+    desktopWidget.render(tree.root("left", WIDTH, { tree.branch("left", WIDTH, heading, rows) }))
     return
   end
 
@@ -120,9 +121,17 @@ function update()
     label(duration(player.lengthMs), 44, MUTED, nil, true),
   }))
   local current, nextLine = online.lyrics(player, artist, ONLINE_LYRICS, noctalia.nowMs())
-  if current then table.insert(rows, label(current, WIDTH, "primary")) end
-  if nextLine then table.insert(rows, label(nextLine, WIDTH)) end
-  desktopWidget.render(ui.column({ width = WIDTH, gap = 5 }, rows))
+  local branches = { tree.branch("left", WIDTH, heading, rows) }
+  if current or nextLine then
+    local lyricRows = {}
+    if current then table.insert(lyricRows, label(current, WIDTH, "primary")) end
+    if nextLine then table.insert(lyricRows, label(nextLine, WIDTH)) end
+    table.insert(branches, tree.branch("left", WIDTH, ui.row({ gap = 6, align = "center" }, {
+      ui.box({ width = 6 }), glyph("microphone-2", "secondary"),
+      ui.label({ text = "LYRICS", fontFamily = FONT, fontSize = 11, color = "secondary", shadow = true }),
+    }), lyricRows))
+  end
+  desktopWidget.render(tree.root("left", WIDTH, branches))
 end
 
 noctalia.setUpdateInterval(500)

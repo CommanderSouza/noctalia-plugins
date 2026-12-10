@@ -1,11 +1,11 @@
 id = "ricardo/conky-desk"
 name = "Conky Desk"
-version = "0.2.0"
+version = "0.3.0"
 plugin_api = 51
 author = "ricardo"
 license = "GPL-3.0-or-later"
 icon = "terminal-2"
-description = "A right-aligned system and weather readout with a separate desktop music player."
+description = "Branching desktop trees for system stats, weather, music, and a compact calendar."
 tags = ["desktop", "system", "weather", "music"]
 dependencies = []
 
@@ -65,3 +65,13 @@ entry = "music.luau"
   label_key = "online_lyrics"
   description_key = "online_lyrics_description"
   default = true
+
+[[desktop_widget]]
+id = "calendar"
+entry = "calendar.luau"
+
+  [[desktop_widget.setting]]
+  key = "font_family"
+  type = "string"
+  label_key = "font_family"
+  default = "monospace"

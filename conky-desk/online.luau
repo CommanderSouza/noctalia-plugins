@@ -19,7 +19,8 @@ end
 
 local function forecast(latitude, longitude, now)
   local url = string.format("https://api.open-meteo.com/v1/forecast?latitude=%.4f&longitude=%.4f", latitude, longitude)
-    .. "&current=temperature_2m,weather_code&daily=temperature_2m_max,temperature_2m_min&timezone=auto&forecast_days=3"
+    .. "&current=temperature_2m,apparent_temperature,relative_humidity_2m,wind_speed_10m,weather_code"
+    .. "&daily=weather_code,temperature_2m_max,temperature_2m_min,sunrise,sunset&timezone=auto&forecast_days=3"
   get(url, function(data)
     if data and data.current and type(data.current.temperature_2m) == "number" then
       weather.data = data

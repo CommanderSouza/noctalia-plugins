@@ -2,6 +2,7 @@
 
 local system = require("./system.luau")
 local online = require("./online.luau")
+local tree = require("./tree.luau")
 
 local WIDTH = noctalia.getConfig("width") or 352
 local FONT = noctalia.getConfig("font_family") or "monospace"
@@ -30,17 +31,10 @@ local function glyph(name, color, size)
 end
 
 local function section(title, icon, rows)
-  local heading = ui.row({ width = WIDTH, gap = 8, align = "center" }, {
-    ui.box({
-      width = 1, flexGrow = 1, height = 1, fill = "outline_variant",
-    }), label(title, nil, "primary", nil, 12), glyph(icon),
+  local heading = ui.row({ padding = { right = 6 }, gap = 6, align = "center" }, {
+    label(title, nil, "primary", nil, 12), glyph(icon),
   })
-  return ui.row({ gap = 8, align = "stretch" }, {
-    ui.column({ width = WIDTH, gap = 4, align = "end" }, {
-      heading, ui.column({ width = WIDTH, gap = 2, align = "end" }, rows),
-    }),
-    ui.box({ width = 1, fill = "outline_variant" }),
-  })
+  return tree.branch("right", WIDTH, heading, rows)
 end
 
 local function percent(value)
@@ -232,12 +226,33 @@ local function weatherSection(now)
   local rows = {
     dataRow((place or CITY) .. " · " .. text, temp(data.current.temperature_2m), WIDTH, 66),
   }
+  local current = data.current
+  if current.apparent_temperature or current.relative_humidity_2m then
+    table.insert(rows, pair(
+      dataRow("Humidity", percent(current.relative_humidity_2m), HALF, 68),
+      dataRow("Feels like", temp(current.apparent_temperature), HALF, 68)
+    ))
+  end
+  if current.wind_speed_10m then
+    table.insert(rows, dataRow("Wind", string.format("%.0f km/h", current.wind_speed_10m), WIDTH, WIDTH - 82))
+  end
   local forecast = data.daily
   if forecast and forecast.temperature_2m_min and forecast.temperature_2m_max then
+    local sunrise = forecast.sunrise and forecast.sunrise[1] and forecast.sunrise[1]:match("T(%d%d:%d%d)")
+    local sunset = forecast.sunset and forecast.sunset[1] and forecast.sunset[1]:match("T(%d%d:%d%d)")
+    if sunrise and sunset then
+      table.insert(rows, pair(dataRow("Sunset", sunset, HALF, 68), dataRow("Sunrise", sunrise, HALF, 68)))
+    end
     local days = {}
-    for i, day in ipairs({ "Today", "+1d", "+2d" }) do
-      table.insert(days, label(day .. " " .. temp(forecast.temperature_2m_min[i]) .. "/" .. temp(forecast.temperature_2m_max[i]),
-        (WIDTH - 12) / 3, MUTED, "center", 11))
+    local cardWidth = (WIDTH - 12) / 3
+    for i, day in ipairs({ "Today", "Tomorrow", "+2 days" }) do
+      local _, dayIcon = condition(forecast.weather_code and forecast.weather_code[i])
+      table.insert(days, ui.column({ width = cardWidth, gap = 2, align = "center" }, {
+        label(day, cardWidth, "secondary", "center", 11),
+        glyph(dayIcon, i == 2 and "primary" or MUTED, 18),
+        label(temp(forecast.temperature_2m_min[i]) .. " / " .. temp(forecast.temperature_2m_max[i]),
+          cardWidth, "on_surface", "center", 11),
+      }))
     end
     table.insert(rows, ui.row({ width = WIDTH, gap = 6 }, days))
   end
@@ -263,15 +278,13 @@ function update()
   if not sampled and readLit == lastRead and writeLit == lastWrite then return end
   lastRead, lastWrite = readLit, writeLit
 
-  local osName = details.os or "Linux"
-  if details.arch and osName ~= "Arch Linux" then osName = "Arch Linux / " .. osName end
-  local osHeading = ui.row({ width = WIDTH, gap = 8, align = "center", justify = "end" }, {
-    label(osName, WIDTH - 30, "on_surface", "right", 16),
+  local osName = details.arch and "Arch Linux" or (details.os or "Linux")
+  local osHeading = ui.row({ padding = { right = 6 }, gap = 8, align = "center" }, {
+    label(osName, nil, "on_surface", nil, 16),
     details.arch and label("", 20, "primary", "center", 17) or glyph("terminal-2"),
   })
-  desktopWidget.render(ui.column({ gap = 8, align = "end" }, {
-    ui.column({ width = WIDTH + 9, gap = 2, align = "end" }, {
-      osHeading,
+  desktopWidget.render(tree.root("right", WIDTH, {
+    tree.branch("right", WIDTH, osHeading, {
       dataRow("Kernel", details.kernel or "—", WIDTH, WIDTH - 68),
       dataRow("Uptime", uptime(details.uptime), WIDTH, WIDTH - 68),
     }),
