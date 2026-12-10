@@ -12,10 +12,10 @@ local function glyph(name, color, size)
   return ui.glyph({ name = name, size = size, color = color })
 end
 
-local function label(text, color, size, width)
+local function label(text, color, size, width, weight)
   return ui.label({
     text = text, fontFamily = FONT, fontSize = size or 12, color = color or MUTED,
-    maxWidth = width or WIDTH, maxLines = 1, baseline = "textFixedHeight", shadow = true,
+    maxWidth = width or WIDTH, fontWeight = weight or "medium", maxLines = 1, baseline = "textFixedHeight", shadow = true,
   })
 end
 
@@ -55,20 +55,20 @@ end
 function update()
   local data, status, city = online.weather(CITY, noctalia.nowMs())
   local title = ui.row({ gap = 6, align = "center" }, {
-    ui.box({ width = 6 }), glyph("cloud", "primary", 15), label("FORECAST", "primary"),
+    glyph("cloud", "primary", 15), label("FORECAST", "primary", 12, nil, "bold"),
   })
   local branches = {}
   if not data then
-    branches[1] = tree.branch("left", WIDTH, title, { label(status or "Waiting for weather") })
+    branches[1] = tree.branch(title, { label(status or "Waiting for weather") })
   else
     local rows = {}
     local current, daily = data.current, data.daily
     local description, icon = condition(current.weather_code)
     table.insert(rows, label(city or CITY, "secondary", 11))
-    table.insert(rows, ui.row({ width = WIDTH, height = 32, gap = 8, align = "center" }, {
+    table.insert(rows, tree.leaf(ui.row({ width = WIDTH, height = 32, gap = 8, align = "center" }, {
       glyph(icon, "primary", 27), label(temperature(current.temperature_2m), "on_surface", 23),
       label(description, MUTED, 12, WIDTH - 90),
-    }))
+    }), 32))
     table.insert(rows, row("Feels like", temperature(current.apparent_temperature)))
     if current.wind_speed_10m then table.insert(rows, row("Wind", string.format("%.0f km/h", current.wind_speed_10m))) end
     if current.relative_humidity_2m then table.insert(rows, row("Humidity", string.format("%.0f%%", current.relative_humidity_2m))) end
@@ -78,10 +78,12 @@ function update()
       if sunrise then table.insert(rows, row("Sunrise", sunrise)) end
       if sunset then table.insert(rows, row("Sunset", sunset)) end
     end
-    branches[1] = tree.branch("left", WIDTH, title, rows)
+    branches[1] = tree.branch(title, rows)
     if daily and daily.temperature_2m_min and daily.temperature_2m_max then
-      table.insert(branches, tree.branch("left", WIDTH, label("  NEXT DAYS", "secondary", 11), {
-        ui.row({ width = WIDTH, gap = 12 }, { forecastDay("Tomorrow", 2, daily), forecastDay("+2 days", 3, daily) }),
+      table.insert(branches, tree.branch(label("NEXT DAYS", "primary", 11, nil, "bold"), {
+        tree.leaf(ui.row({ width = WIDTH, gap = 12 }, {
+          forecastDay("Tomorrow", 2, daily), forecastDay("+2 days", 3, daily),
+        }), 68),
       }))
     end
   end

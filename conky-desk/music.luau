@@ -47,7 +47,7 @@ local function label(text, width, color, size, right)
   return ui.row({ width = width, justify = right and "end" or "start" }, {
     ui.label({
       text = text, maxWidth = width, fontSize = size or 12, fontFamily = FONT,
-      color = color or MUTED, baseline = "textFixedHeight", maxLines = 1, shadow = true,
+      color = color or MUTED, fontWeight = "medium", baseline = "textFixedHeight", maxLines = 1, shadow = true,
     }),
   })
 end
@@ -82,15 +82,15 @@ function update()
   local player = noctalia.mediaPlayer()
   local active = player and player.title ~= "" and player.status ~= "Stopped"
   local heading = ui.row({ gap = 6, align = "center" }, {
-    ui.box({ width = 6 }), glyph("music", "primary"),
-    ui.label({ text = "NOW PLAYING", fontFamily = FONT, fontSize = 12, color = "primary", shadow = true }),
+    glyph("music", "primary"),
+    ui.label({ text = "NOW PLAYING", fontFamily = FONT, fontSize = 12, fontWeight = "bold", color = "primary", shadow = true }),
   })
   local rows = {}
   if not active then
     coverPath("")
     online.lyrics(nil, "", ONLINE_LYRICS, noctalia.nowMs())
     table.insert(rows, label("Nothing playing", WIDTH))
-    desktopWidget.render(tree.root("left", WIDTH, { tree.branch("left", WIDTH, heading, rows) }))
+    desktopWidget.render(tree.root("left", WIDTH, { tree.branch(heading, rows) }))
     return
   end
 
@@ -100,7 +100,7 @@ function update()
       { glyph("disc", "secondary", 34) })
   local artist = table.concat(player.artists or {}, ", ")
   local textWidth = WIDTH - COVER_SIZE - 12
-  table.insert(rows, ui.row({ width = WIDTH, gap = 12, align = "center" }, {
+  table.insert(rows, tree.leaf(ui.row({ width = WIDTH, gap = 12, align = "center" }, {
     cover,
     ui.column({ width = textWidth, gap = 2 }, {
       label(player.title, textWidth, "on_surface", 15),
@@ -111,7 +111,7 @@ function update()
         control("player-skip-forward", "nextTrack", MUTED),
       }),
     }),
-  }))
+  }), COVER_SIZE))
   table.insert(rows, ui.row({ width = WIDTH, height = 17, gap = 8, align = "center" }, {
     label(duration(player.positionMs), 44),
     ui.progress({
@@ -121,14 +121,14 @@ function update()
     label(duration(player.lengthMs), 44, MUTED, nil, true),
   }))
   local current, nextLine = online.lyrics(player, artist, ONLINE_LYRICS, noctalia.nowMs())
-  local branches = { tree.branch("left", WIDTH, heading, rows) }
+  local branches = { tree.branch(heading, rows) }
   if current or nextLine then
     local lyricRows = {}
     if current then table.insert(lyricRows, label(current, WIDTH, "primary")) end
     if nextLine then table.insert(lyricRows, label(nextLine, WIDTH)) end
-    table.insert(branches, tree.branch("left", WIDTH, ui.row({ gap = 6, align = "center" }, {
-      ui.box({ width = 6 }), glyph("microphone-2", "secondary"),
-      ui.label({ text = "LYRICS", fontFamily = FONT, fontSize = 11, color = "secondary", shadow = true }),
+    table.insert(branches, tree.branch(ui.row({ gap = 6, align = "center" }, {
+      glyph("microphone-2", "primary"),
+      ui.label({ text = "LYRICS", fontFamily = FONT, fontSize = 11, fontWeight = "bold", color = "primary", shadow = true }),
     }), lyricRows))
   end
   desktopWidget.render(tree.root("left", WIDTH, branches))

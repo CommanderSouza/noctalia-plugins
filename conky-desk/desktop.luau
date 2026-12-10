@@ -8,16 +8,17 @@ local FONT = noctalia.getConfig("font_family") or "monospace"
 local SHOW_GPU = noctalia.getConfig("show_gpu") ~= false
 local MUTED = "on_surface_variant"
 local INNER = WIDTH - 26
+local CORES_PER_ROW = math.min(4, math.floor((INNER + 7) / 80))
 local gpuRequested = false
 local nextSample = 0
 local cpuHistory, gpuHistory = {}, {}
 local liveStats, liveCores, details = {}, {}, nil
 local lastRead, lastWrite
 
-local function textLabel(text, width, color, size)
+local function textLabel(text, width, color, size, weight)
   return ui.label({
     text = tostring(text), fontFamily = FONT, fontSize = size or 12,
-    maxWidth = width, color = color or MUTED,
+    maxWidth = width, color = color or MUTED, fontWeight = weight or "medium",
     maxLines = 1, baseline = "textFixedHeight", shadow = true,
   })
 end
@@ -32,11 +33,11 @@ local function glyph(name, color, size)
   return ui.glyph({ name = name, color = color or "primary", size = size or 15 })
 end
 
-local function section(title, icon, rows, width)
-  local heading = ui.row({ padding = { right = 6 }, gap = 6, align = "center" }, {
-    label(title, nil, "primary", nil, 12), glyph(icon),
+local function section(title, icon, rows)
+  local heading = ui.row({ gap = 6, align = "center" }, {
+    textLabel(title, nil, "primary", 12, "bold"), glyph(icon),
   })
-  return tree.branch("right", width or WIDTH, heading, rows)
+  return tree.branch(heading, rows)
 end
 
 local function percent(value)
@@ -58,14 +59,13 @@ local function packed(width, children)
   return ui.row({ width = width, height = 17, gap = 7, align = "center", justify = "end" }, children)
 end
 
-local function metric(name, value, color)
-  return packed(INNER, {
-    meter(value, 102, color), label("[" .. percent(value) .. "]", nil, "on_surface"), label(name),
-  })
+local function withGraph(reading, graph, graphHeight)
+  return tree.leaf(ui.column({ width = INNER, gap = 3, align = "end" }, { reading, graph }),
+    20 + graphHeight, 9)
 end
 
 local function dataRow(name, value, width, color)
-  -- Keep the whole pair against its connector; do not stretch the label into a separate column.
+  -- Keep the label and its value together against the connector.
   local captionWidth = math.min((utf8.len(name) or #name) * 8, math.floor(width * 0.48))
   return packed(width, {
     textLabel("[" .. value .. "]", width - captionWidth - 7, color or "on_surface"),
@@ -92,9 +92,9 @@ local function uptime(value)
 end
 
 local function core(index, value)
-  return packed(118, {
-    meter(value, 34, "secondary"), label(percent(value), 32, "on_surface", "right", 11),
-    label(string.format("CPU%02d", index - 1), nil, MUTED, nil, 11),
+  return packed(73, {
+    label("[" .. percent(value) .. "]", 39, "secondary", "right", 11),
+    label(string.format("C%02d", index - 1), nil, MUTED, nil, 11),
   })
 end
 
@@ -105,16 +105,18 @@ local function history(parent, value)
 end
 
 local function usageGraph(name, stats, values, color)
-  return ui.row({ width = INNER, height = 26, gap = 8, align = "center", justify = "end" }, {
-    ui.graph({ width = 123, height = 23, values = values, color = color, lineWidth = 1.5, fillOpacity = 0.14 }),
-    label("[" .. percent(stats.usagePercent) .. " · " .. temp(stats.tempC) .. "]", nil, color),
-    label(name),
-  })
+  return withGraph(
+    dataRow(name, percent(stats.usagePercent) .. " · " .. temp(stats.tempC), INNER, color),
+    ui.graph({ width = 158, height = 17, values = values, color = color, lineWidth = 1.5, fillOpacity = 0.14 }),
+    17)
 end
 
 local function appendProcesses(rows, processes, field)
   for _, process in ipairs(processes) do
-    table.insert(rows, dataRow(process.name, string.format("%.1f%%", process[field]), INNER))
+    table.insert(rows, packed(INNER, {
+      label(process.name, 142, MUTED, "start"),
+      label(string.format("[%.1f%%]", process[field]), 57, "on_surface", "right"),
+    }))
   end
 end
 
@@ -126,10 +128,12 @@ local function systemSection(stats, cores, details)
   if cpu.freqMhz then
     table.insert(compute, dataRow("Clock", string.format("%.2f GHz", cpu.freqMhz / 1000), INNER))
   end
-  for i = 1, math.min(16, #cores), 2 do
-    table.insert(compute, packed(INNER, {
-      cores[i + 1] and core(i + 1, cores[i + 1]) or ui.box({ width = 1 }), core(i, cores[i]),
-    }))
+  for i = 1, math.min(16, #cores), CORES_PER_ROW do
+    local cells = {}
+    for index = i, math.min(i + CORES_PER_ROW - 1, #cores, 16) do
+      table.insert(cells, core(index, cores[index]))
+    end
+    table.insert(compute, packed(INNER, cells))
   end
   local load = stats.loadAvg
   if load and #load >= 3 then
@@ -150,18 +154,18 @@ local function systemSection(stats, cores, details)
     table.insert(sensors, dataRow(fan.label, string.format("%.0f RPM", fan.value), INNER))
   end
   local rows = {
-    section("COMPUTE", "cpu", compute, INNER),
-    section("PROCESSES · CPU", "activity", processes, INNER),
+    section("COMPUTE", "cpu", compute),
+    section("PROCESSES · CPU", "activity", processes),
   }
-  if #sensors > 0 then table.insert(rows, section("THERMALS", "temperature", sensors, INNER)) end
+  if #sensors > 0 then table.insert(rows, section("THERMALS", "temperature", sensors)) end
   return section("SYSTEM", "device-desktop", rows)
 end
 
 local function diskLight(caption, value, lit, color)
   return packed(INNER, {
     label("[" .. rate(value) .. "]", nil, "on_surface"),
-    ui.box({ width = 6, height = 6, radius = 3, fill = lit and color or "outline_variant" }),
-    label(caption, nil, lit and color or MUTED),
+    ui.box({ width = 5, height = 5, radius = 0, fill = lit and color or "outline_variant" }),
+    label(caption, 40, lit and color or MUTED, "start"),
   })
 end
 
@@ -170,8 +174,8 @@ local function resourceSection(stats, details, readLit, writeLit)
   local used = ram.usedMb and bytes(ram.usedMb * 1024 ^ 2) or "—"
   local total = ram.totalMb and bytes(ram.totalMb * 1024 ^ 2) or "—"
   local memory = {
-    metric("RAM", ram.usagePercent, "tertiary"),
-    dataRow("Used", used .. " / " .. total, INNER),
+    withGraph(dataRow("RAM", percent(ram.usagePercent) .. " · " .. used .. " / " .. total, INNER),
+      meter(ram.usagePercent, 158, "tertiary"), 5),
   }
   if swap.totalMb and swap.totalMb > 0 and swap.usedMb then
     table.insert(memory, dataRow("Swap", bytes(swap.usedMb * 1024 ^ 2) .. " / " .. bytes(swap.totalMb * 1024 ^ 2), INNER))
@@ -190,16 +194,14 @@ local function resourceSection(stats, details, readLit, writeLit)
   for _, path in ipairs(paths) do
     local disk = noctalia.diskStats(path)
     if disk and disk.totalBytes and disk.freeBytes then
-      table.insert(disks, packed(INNER, {
-        meter(disk.usagePercent, 72, "secondary"),
-        label("[" .. bytes(disk.totalBytes - disk.freeBytes) .. " / " .. bytes(disk.totalBytes) .. "]"),
-        label(path, nil, "on_surface"),
-      }))
+      table.insert(disks, withGraph(
+        dataRow(path, bytes(disk.totalBytes - disk.freeBytes) .. " / " .. bytes(disk.totalBytes), INNER),
+        meter(disk.usagePercent, 158, "secondary"), 5))
     end
   end
   return section("RESOURCES", "server-2", {
-    section("MEMORY · TOP RAM", "device-desktop", memory, INNER),
-    section("FILESYSTEMS", "device-floppy", disks, INNER),
+    section("MEMORY · TOP RAM", "device-desktop", memory),
+    section("FILESYSTEMS", "device-floppy", disks),
   })
 end
 
@@ -237,9 +239,6 @@ function update()
   local battery = details.battery
   local batteryText = battery and string.format("%d%% · %s", battery.capacity, battery.status) or "Not available"
   desktopWidget.render(tree.root("right", WIDTH, {
-    ui.row({ width = WIDTH + 26, height = 43, gap = 7, align = "center", justify = "end" }, {
-      distro, ui.box({ width = 23, height = 1, fill = "primary/0.45" }),
-    }),
     section(details.hostname or "HOST", "terminal-2", {
       dataRow("Kernel", details.kernel or "—", WIDTH),
       dataRow("Arch", details.machine or "—", WIDTH),
@@ -249,7 +248,7 @@ function update()
     systemSection(liveStats, liveCores, details),
     resourceSection(liveStats, details, readLit, writeLit),
     networkSection(liveStats, details),
-  }))
+  }, distro))
 end
 
 noctalia.setUpdateInterval(200)

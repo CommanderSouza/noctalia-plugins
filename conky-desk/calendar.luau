@@ -4,7 +4,7 @@ local tree = require("./tree.luau")
 
 local FONT = noctalia.getConfig("font_family") or "monospace"
 local SUNDAY_FIRST = noctalia.getConfig("sunday_first") ~= false
-local CELL = 30
+local CELL = 38
 local WIDTH = CELL * 7
 local MONTH_OFFSETS = { 0, 3, 2, 5, 0, 3, 5, 1, 4, 6, 2, 4 }
 local MONTH_LENGTHS = { 31, 28, 31, 30, 31, 30, 31, 31, 30, 31, 30, 31 }
@@ -28,14 +28,17 @@ end
 
 local function label(text, color, size, weight)
   return ui.label({
-    text = text, fontFamily = FONT, fontSize = size, color = color, fontWeight = weight,
+    text = text, fontFamily = FONT, fontSize = size, color = color, fontWeight = weight or "medium",
     baseline = "textFixedHeight", shadow = true,
   })
 end
 
 local function cell(text, color, weight, onClick, marked)
-  return ui.column({ width = CELL, height = 20, align = "center", justify = "center", onClick = onClick }, {
-    label(text, color, 12, weight),
+  local day = onClick and ui.button({
+    text = text, variant = "ghost", fontSize = 11, width = CELL, height = 17, controlSize = "sm", onClick = onClick,
+  }) or label(text, color, 12, weight)
+  return ui.column({ width = CELL, height = 20, align = "center", justify = "center" }, {
+    day,
     ui.box({ width = 3, height = 3, radius = 1.5, fill = marked and "tertiary" or nil }),
   })
 end
@@ -84,9 +87,8 @@ end
 
 local function title(text, icon, color)
   return ui.row({ gap = 6, align = "center" }, {
-    ui.box({ width = 6 }),
     ui.glyph({ name = icon, size = 15, color = color }),
-    label(text, color, 12),
+    label(text, color, 12, "bold"),
   })
 end
 
@@ -100,18 +102,19 @@ local function agenda(monthName, events)
     table.insert(rows, ui.row({ width = WIDTH, height = 19, gap = 6, align = "center" }, {
       label(clock, "tertiary", 11),
       ui.label({ text = event.title, maxWidth = WIDTH - 62, maxLines = 1,
-        fontFamily = FONT, fontSize = 12, color = "on_surface", shadow = true }),
+        fontFamily = FONT, fontSize = 12, fontWeight = "medium", color = "on_surface", shadow = true }),
     }))
   end
   if #events > PAGE_SIZE then
-    table.insert(rows, ui.row({
-      width = WIDTH, height = 19, onClick = function()
+    table.insert(rows, ui.button({
+      width = WIDTH, height = 19, controlSize = "sm", variant = "ghost",
+      text = string.format("%d–%d of %d  ›", from, through, #events), onClick = function()
         selectedPage = selectedPage % math.ceil(#events / PAGE_SIZE) + 1
         update()
       end,
-    }, { label(string.format("%d–%d of %d  ›", from, through, #events), "secondary", 11) }))
+    }))
   end
-  return tree.branch("left", WIDTH, title(string.format("%d %s", selected, monthName), "list-details", "secondary"), rows)
+  return tree.branch(title(string.format("%d %s", selected, monthName), "list-details", "primary"), rows)
 end
 
 function update()
@@ -140,9 +143,9 @@ function update()
     labels[i] = cell(name, (name == "Sa" or name == "Su") and "tertiary" or "secondary")
   end
   local rows = {
-    ui.row({ width = WIDTH, height = 22, align = "center" }, {
+    tree.leaf(ui.row({ width = WIDTH, height = 22, align = "center" }, {
       label(noctalia.formatTime("{:%B %Y}"), "on_surface", 14),
-    }),
+    }), 22),
     ui.row({ width = WIDTH }, labels),
   }
 
@@ -166,9 +169,9 @@ function update()
     end
     table.insert(rows, ui.row({ width = WIDTH }, days))
   end
-  local branches = { tree.branch("left", WIDTH, title("CALENDAR", "calendar", "primary"), rows) }
+  local branches = { tree.branch(title("CALENDAR", "calendar", "primary"), rows) }
   if selectedEvents then table.insert(branches, agenda(noctalia.formatTime("{:%b}"), selectedEvents)) end
-  desktopWidget.render(ui.column({ width = WIDTH + 27, height = 308, align = "start" }, {
+  desktopWidget.render(ui.column({ width = tree.width(WIDTH), height = 308, align = "start" }, {
     tree.root("left", WIDTH, branches),
   }))
 end

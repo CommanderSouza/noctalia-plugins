@@ -105,13 +105,10 @@ end
 function system.sample(now)
   if not identityRequested then
     identityRequested = true
-    noctalia.runAsync({ "uname", "-n", "-m" }, function(result)
+    noctalia.runAsync({ "uname", "-n", "-r", "-m" }, function(result)
       if result.exitCode == 0 then
-        details.hostname, details.machine = result.stdout:match("^(%S+)%s+(%S+)")
+        details.hostname, details.kernel, details.machine = result.stdout:match("^(%S+)%s+(%S+)%s+(%S+)")
       end
-    end)
-    noctalia.readFileAsync("/proc/sys/kernel/osrelease", function(text)
-      details.kernel = text and text:match("^%S+")
     end)
     noctalia.readFileAsync("/proc/cpuinfo", function(text)
       details.cpuName = text and text:match("model name%s*:%s*([^\n]+)")
