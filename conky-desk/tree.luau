@@ -23,52 +23,52 @@ function tree.leaf(content, height, anchor)
   return { content = content, leafHeight = height, anchor = anchor }
 end
 
-local function gapBefore(node, index)
-  return index > 1 and node.heading and BRANCH_GAP or 0
+local function gapBefore(node, index, sectionGap)
+  return index > 1 and node.heading and sectionGap or 0
 end
 
 local function heightOf(node)
   if not node.heading then return node.leafHeight or ROW_HEIGHT end
   local height = ROW_HEIGHT
-  for index, child in ipairs(node.children) do height += heightOf(child) + gapBefore(child, index) end
+  for index, child in ipairs(node.children) do height += heightOf(child) + gapBefore(child, index, BRANCH_GAP) end
   return height
 end
 
-local function rail(side, height, anchor, connectsAbove, hasNext)
+local function rail(side, indent, height, anchor, connectsAbove, hasNext)
   local edge = side == "right" and "end" or "start"
-  return ui.column({ width = STEP, height = height, align = edge }, {
+  return ui.column({ width = indent, height = height, align = edge }, {
     stroke(1, anchor, connectsAbove),
-    stroke(STEP, 1, true),
+    stroke(indent, 1, true),
     -- No tail below the last sibling's joint, even when its content is another subtree.
     stroke(1, height - anchor - 1, hasNext),
   })
 end
 
-local function caption(side, width, content, height, anchor, hasChildren, cap)
+local function caption(side, width, content, height, anchor, hasChildren, capIndent)
   local edge = side == "right" and "end" or "start"
   local starter = ui.column({ width = 1, height = height }, {
     stroke(1, anchor, false), stroke(1, height - anchor, hasChildren),
   })
-  if cap then
-    content = ui.row({ gap = 6, align = "center" }, outward(side, content, stroke(14, 1, true)))
+  if capIndent then
+    content = ui.row({ gap = 6, align = "center" }, outward(side, content, stroke(capIndent, 1, true)))
   end
-  return ui.row({ width = width, height = height, gap = cap and 0 or 5, align = "center", justify = edge },
+  return ui.row({ width = width, height = height, gap = capIndent and 0 or 5, align = "center", justify = edge },
     outward(side, content, starter))
 end
 
-local function renderList(side, width, nodes, attached)
+local function renderList(side, width, nodes, attached, indent, sectionGap)
   local items = {}
   local edge = side == "right" and "end" or "start"
   for index, node in ipairs(nodes) do
-    local available = width - STEP
+    local available = width - indent
     local height = heightOf(node)
     local anchor = node.anchor or math.floor((node.heading and ROW_HEIGHT or height) / 2)
-    local gap = gapBefore(node, index)
+    local gap = gapBefore(node, index, sectionGap)
     local content
     if node.heading then
       local hasChildren = #node.children > 0
-      local rows = { caption(side, available, node.heading, ROW_HEIGHT, anchor, hasChildren, false) }
-      if hasChildren then table.insert(rows, renderList(side, available, node.children, true)) end
+      local rows = { caption(side, available, node.heading, ROW_HEIGHT, anchor, hasChildren) }
+      if hasChildren then table.insert(rows, renderList(side, available, node.children, true, indent, BRANCH_GAP)) end
       content = ui.column({ width = available, height = height, align = edge }, rows)
     else
       content = ui.row({ width = available, height = height, align = "center", justify = edge }, { node.content or node })
@@ -81,21 +81,23 @@ local function renderList(side, width, nodes, attached)
       anchor += gap
     end
     table.insert(items, ui.row({ width = width, height = height },
-      outward(side, content, rail(side, height, anchor, attached or index > 1, index < #nodes))))
+      outward(side, content, rail(side, indent, height, anchor, attached or index > 1, index < #nodes))))
   end
   return ui.column({ width = width, align = edge }, items)
 end
 
-function tree.width(contentWidth)
-  return contentWidth + STEP * 3
+function tree.width(contentWidth, indent)
+  return contentWidth + (indent or STEP) * 3
 end
 
-function tree.root(side, width, branches, cap)
-  local available = tree.width(width)
-  local list = renderList(side, available, branches, cap ~= nil)
+function tree.root(side, width, branches, cap, spacing)
+  local indent = spacing and spacing.indent or STEP
+  local sectionGap = spacing and spacing.sectionGap or BRANCH_GAP
+  local available = tree.width(width, indent)
+  local list = renderList(side, available, branches, cap ~= nil, indent, sectionGap)
   if not cap then return list end
   return ui.column({ width = available }, {
-    caption(side, available, cap, 40, 20, true, true),
+    caption(side, available, cap, 40, 20, true, indent),
     list,
   })
 end

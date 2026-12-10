@@ -248,7 +248,7 @@ function update()
     systemSection(liveStats, liveCores, details),
     resourceSection(liveStats, details, readLit, writeLit),
     networkSection(liveStats, details),
-  }, distro))
+  }, distro, { indent = 22, sectionGap = 20 }))
 end
 
 noctalia.setUpdateInterval(200)
