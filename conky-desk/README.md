@@ -6,12 +6,12 @@ A right-aligned system tree with separate left-aligned forecast, calendar, and p
 
 ## Add it to your desktop
 
-Enable **Conky Desk** from your Noctalia plugin source, then add any of its four desktop entries in **Settings → Desktop → Toggle Editor**. Turn off their backgrounds for the transparent look. They can be paired with Noctalia's separate audio visualizer. Wallpaper depth effects can obscure widgets where foreground scenery is drawn over them.
+Enable **Conky Desk** from your Noctalia plugin source, then add any of its four desktop entries in **Settings → Desktop → Toggle Editor**. Turn off their backgrounds for the transparent look. **Bar connector length** extends the tree toward its bar in logical pixels; zero leaves it detached. The widgets can be paired with Noctalia's separate audio visualizer. Wallpaper depth effects can obscure widgets where foreground scenery is drawn over them.
 
 - **Forecast:** Enter a city such as `Porto, PT` in the forecast widget settings. Open-Meteo supplies current conditions, feels-like temperature, wind, humidity, sunrise and sunset, plus two days of weather glyphs and highs/lows. A blank city makes no weather requests.
 - **System:** The hostname branch shows the kernel release from `uname`, architecture, uptime, and battery. CPU/GPU histories and filesystem and RAM meters sit beneath their readings. The core grid shows up to sixteen logical CPU percentages, and the process lists align names and values in columns. Read and write squares blink independently beside the disk I/O rates. Process CPU percentages are lifetime averages reported by `ps`.
 - **Now playing:** Shows artwork supplied by Noctalia's active MPRIS player, including local files and HTTPS covers. Previous, play/pause, and next work from the widget. For local songs it tries a sibling `.lrc` file first. The optional LRCLIB lookup sends title, artist and, when known, duration. Disable **Look up lyrics on LRCLIB** to use only local lyrics.
-- **Calendar:** Displays the local month in a compact Sunday-first grid by default. Turn off **Start the week on Sunday** for Monday first. Dates with events from Noctalia's configured calendars have a dot; select one to open its agenda branch. The event view is read-only.
+- **Calendar:** Displays a compact Sunday-first month grid, with an option to start on Monday. The chevrons browse months and the calendar glyph returns to the current month. Dates with events from Noctalia's configured calendars have a dot; select one to open its read-only agenda branch.
 
 Conky Desk uses Noctalia's shared monitor, Linux `/proc` and `/sys`, and the standard `ps` and `ip` tools. Missing sensors or unavailable metrics are shown without requiring extra packages. Turn off **Monitor GPU** to avoid requesting discrete-GPU samples for this widget.
 

@@ -1,6 +1,6 @@
 id = "ricardo/conky-desk"
 name = "Conky Desk"
-version = "0.5.1"
+version = "0.6.0"
 plugin_api = 51
 author = "ricardo"
 license = "GPL-3.0-or-later"
@@ -34,6 +34,14 @@ entry = "desktop.luau"
   description_key = "show_gpu_description"
   default = true
 
+  [[desktop_widget.setting]]
+  key = "bar_link"
+  type = "int"
+  label_key = "bar_link"
+  default = 0
+  min = 0
+  max = 80
+
 [[desktop_widget]]
 id = "music"
 entry = "music.luau"
@@ -59,6 +67,14 @@ entry = "music.luau"
   description_key = "online_lyrics_description"
   default = true
 
+  [[desktop_widget.setting]]
+  key = "bar_link"
+  type = "int"
+  label_key = "bar_link"
+  default = 0
+  min = 0
+  max = 80
+
 [[desktop_widget]]
 id = "calendar"
 entry = "calendar.luau"
@@ -74,6 +90,14 @@ entry = "calendar.luau"
   type = "bool"
   label_key = "sunday_first"
   default = true
+
+  [[desktop_widget.setting]]
+  key = "bar_link"
+  type = "int"
+  label_key = "bar_link"
+  default = 0
+  min = 0
+  max = 80
 
 [[desktop_widget]]
 id = "forecast"
@@ -91,3 +115,11 @@ entry = "forecast.luau"
   label_key = "weather_city"
   description_key = "weather_city_description"
   default = ""
+
+  [[desktop_widget.setting]]
+  key = "bar_link"
+  type = "int"
+  label_key = "bar_link"
+  default = 0
+  min = 0
+  max = 80

@@ -5,6 +5,7 @@ local STEM = "primary/0.55"
 local STEP = 14
 local ROW_HEIGHT = 20
 local BRANCH_GAP = 7
+local BAR_LINK = math.clamp(noctalia.getConfig("bar_link") or 0, 0, 80)
 
 local function outward(side, content, connector)
   if side == "right" then return { content, connector } end
@@ -87,19 +88,26 @@ local function renderList(side, width, nodes, attached, indent, sectionGap)
 end
 
 function tree.width(contentWidth, indent)
-  return contentWidth + (indent or STEP) * 3
+  return contentWidth + (indent or STEP) * 3 + BAR_LINK
 end
 
 function tree.root(side, width, branches, cap, spacing)
   local indent = spacing and spacing.indent or STEP
   local sectionGap = spacing and spacing.sectionGap or BRANCH_GAP
-  local available = tree.width(width, indent)
-  local list = renderList(side, available, branches, cap ~= nil, indent, sectionGap)
-  if not cap then return list end
-  return ui.column({ width = available }, {
-    caption(side, available, cap, 40, 20, true, indent),
-    list,
+  local available = tree.width(width, indent) - BAR_LINK
+  local body = renderList(side, available, branches, cap ~= nil, indent, sectionGap)
+  if cap then
+    body = ui.column({ width = available }, {
+      caption(side, available, cap, 40, 20, true, indent),
+      body,
+    })
+  end
+  if BAR_LINK == 0 then return body end
+  local leader = ui.column({ width = BAR_LINK }, {
+    ui.box({ height = cap and 20 or 10 }),
+    stroke(BAR_LINK, 1, true),
   })
+  return ui.row({ width = available + BAR_LINK, align = "start" }, outward(side, body, leader))
 end
 
 return tree

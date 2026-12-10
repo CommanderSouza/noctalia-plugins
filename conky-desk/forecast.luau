@@ -36,7 +36,8 @@ end
 
 local function row(name, value)
   return ui.row({ width = WIDTH, height = 17, gap = 7, align = "center" }, {
-    label(name .. ":", "secondary"), label(value, "on_surface", 12, WIDTH - #name * 8 - 15),
+    ui.row({ width = 84 }, { label(name .. ":", "secondary", 12, 84) }),
+    label(value, "on_surface", 12, WIDTH - 91),
   })
 end
 

@@ -63,8 +63,8 @@ tags = ["bar", "panel", "launcher", "service", "ai", "development", "productivit
 [[plugin]]
 id = "ricardo/conky-desk"
 name = "Conky Desk"
-version = "0.5.1"
-updated_at = 1796929039
+version = "0.6.0"
+updated_at = 1796929857
 added_at = 1796912173
 author = "ricardo"
 license = "GPL-3.0-or-later"

@@ -9,6 +9,9 @@ local SHOW_GPU = noctalia.getConfig("show_gpu") ~= false
 local MUTED = "on_surface_variant"
 local INNER = WIDTH - 26
 local CORES_PER_ROW = math.min(4, math.floor((INNER + 7) / 80))
+local COMPUTE_FIELD = 42
+local THERMAL_FIELD = 84
+local NETWORK_FIELD = 104
 local gpuRequested = false
 local nextSample = 0
 local cpuHistory, gpuHistory = {}, {}
@@ -64,12 +67,11 @@ local function withGraph(reading, graph, graphHeight)
     20 + graphHeight, 9)
 end
 
-local function dataRow(name, value, width, color)
-  -- Keep the label and its value together against the connector.
-  local captionWidth = math.min((utf8.len(name) or #name) * 8, math.floor(width * 0.48))
+local function dataRow(name, value, width, fieldWidth, color)
+  fieldWidth = fieldWidth or 59
   return packed(width, {
-    textLabel("[" .. value .. "]", width - captionWidth - 7, color or "on_surface"),
-    textLabel(name, captionWidth),
+    label("[" .. value .. "]", width - fieldWidth - 7, color or "on_surface", "right"),
+    label(name, fieldWidth, MUTED, "start"),
   })
 end
 
@@ -106,7 +108,7 @@ end
 
 local function usageGraph(name, stats, values, color)
   return withGraph(
-    dataRow(name, percent(stats.usagePercent) .. " · " .. temp(stats.tempC), INNER, color),
+    dataRow(name, percent(stats.usagePercent) .. " · " .. temp(stats.tempC), INNER, COMPUTE_FIELD, color),
     ui.graph({ width = 158, height = 17, values = values, color = color, lineWidth = 1.5, fillOpacity = 0.14 }),
     17)
 end
@@ -126,7 +128,7 @@ local function systemSection(stats, cores, details)
   table.insert(compute, usageGraph("CPU", cpu, cpuHistory, "primary"))
   if SHOW_GPU then table.insert(compute, usageGraph("GPU", gpu, gpuHistory, "secondary")) end
   if cpu.freqMhz then
-    table.insert(compute, dataRow("Clock", string.format("%.2f GHz", cpu.freqMhz / 1000), INNER))
+    table.insert(compute, dataRow("Clock", string.format("%.2f GHz", cpu.freqMhz / 1000), INNER, COMPUTE_FIELD))
   end
   for i = 1, math.min(16, #cores), CORES_PER_ROW do
     local cells = {}
@@ -138,7 +140,7 @@ local function systemSection(stats, cores, details)
   local load = stats.loadAvg
   if load and #load >= 3 then
     local suffix = #cores > 16 and string.format("  +%d threads", #cores - 16) or ""
-    table.insert(compute, dataRow("Load", string.format("%.2f / %.2f / %.2f", load[1], load[2], load[3]) .. suffix, INNER))
+    table.insert(compute, dataRow("Load", string.format("%.2f / %.2f / %.2f", load[1], load[2], load[3]) .. suffix, INNER, COMPUTE_FIELD))
   end
   local processes = {
     dataRow("Tasks", details.processes and string.format("%d total · %d running", details.processes, details.running) or "Sampling", INNER),
@@ -147,11 +149,11 @@ local function systemSection(stats, cores, details)
   local sensors = {}
   for i = 1, math.min(2, #details.temperatures) do
     local sensor = details.temperatures[i]
-    table.insert(sensors, dataRow(sensor.label, temp(sensor.value), INNER))
+    table.insert(sensors, dataRow(sensor.label, temp(sensor.value), INNER, THERMAL_FIELD))
   end
   for i = 1, math.min(2, #details.fans) do
     local fan = details.fans[i]
-    table.insert(sensors, dataRow(fan.label, string.format("%.0f RPM", fan.value), INNER))
+    table.insert(sensors, dataRow(fan.label, string.format("%.0f RPM", fan.value), INNER, THERMAL_FIELD))
   end
   local rows = {
     section("COMPUTE", "cpu", compute),
@@ -195,7 +197,7 @@ local function resourceSection(stats, details, readLit, writeLit)
     local disk = noctalia.diskStats(path)
     if disk and disk.totalBytes and disk.freeBytes then
       table.insert(disks, withGraph(
-        dataRow(path, bytes(disk.totalBytes - disk.freeBytes) .. " / " .. bytes(disk.totalBytes), INNER),
+        dataRow(path, bytes(disk.totalBytes - disk.freeBytes) .. " / " .. bytes(disk.totalBytes), INNER, 40),
         meter(disk.usagePercent, 158, "secondary"), 5))
     end
   end
@@ -209,9 +211,9 @@ local function networkSection(stats, details)
   local net = stats.net or {}
   local traffic = details.interface and net.interfaces and net.interfaces[details.interface] or net
   return section("NETWORK", "network", {
-    dataRow(details.interface or "Interface", details.address or "—", WIDTH),
-    dataRow("↑ Up", rate(traffic.txBytesPerSec), WIDTH),
-    dataRow("↓ Down", rate(traffic.rxBytesPerSec), WIDTH),
+    dataRow(details.interface or "Interface", details.address or "—", WIDTH, NETWORK_FIELD),
+    dataRow("↑ Up", rate(traffic.txBytesPerSec), WIDTH, NETWORK_FIELD),
+    dataRow("↓ Down", rate(traffic.rxBytesPerSec), WIDTH, NETWORK_FIELD),
   })
 end
 
@@ -243,7 +245,7 @@ function update()
       dataRow("Kernel", details.kernel or "—", WIDTH),
       dataRow("Arch", details.machine or "—", WIDTH),
       dataRow("Uptime", uptime(details.uptime), WIDTH),
-      dataRow("Battery", batteryText, WIDTH, battery and battery.capacity < 20 and "error" or nil),
+      dataRow("Battery", batteryText, WIDTH, nil, battery and battery.capacity < 20 and "error" or nil),
     }),
     systemSection(liveStats, liveCores, details),
     resourceSection(liveStats, details, readLit, writeLit),

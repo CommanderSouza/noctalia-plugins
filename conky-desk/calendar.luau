@@ -13,6 +13,7 @@ local WEEKDAYS = SUNDAY_FIRST and { "Su", "Mo", "Tu", "We", "Th", "Fr", "Sa" }
 local PAGE_SIZE = 4
 local selected, selectedPage, lastSignature = nil, 1, nil
 local eventMonth, eventDays, nextSync = nil, {}, 0
+local viewedMonth, shownMonth
 
 local function leadingDays(year, month)
   if month < 3 then year -= 1 end
@@ -92,6 +93,29 @@ local function title(text, icon, color)
   })
 end
 
+local function monthButton(icon, description, onClick)
+  return ui.button({
+    glyph = icon, glyphSize = 14, width = 25, height = 24, controlSize = "sm", variant = "ghost",
+    tooltip = description, onClick = onClick,
+  })
+end
+
+local function navigate(delta)
+  viewedMonth = delta and (shownMonth + delta) or nil
+  update()
+end
+
+local function monthHeader(name)
+  return ui.row({ width = WIDTH, height = 26, justify = "space_between", align = "center" }, {
+    label(name, "on_surface", 14),
+    ui.row({ gap = 2, align = "center" }, {
+      monthButton("chevron-left", "Previous month", function() navigate(-1) end),
+      monthButton("calendar-event", "Current month", function() navigate(nil) end),
+      monthButton("chevron-right", "Next month", function() navigate(1) end),
+    }),
+  })
+end
+
 local function agenda(monthName, events)
   local rows = {}
   local from = (selectedPage - 1) * PAGE_SIZE + 1
@@ -122,12 +146,19 @@ function update()
   local year, month, today = date:match("^(%d+)%-(%d+)%-(%d+)$")
   year, month, today = tonumber(year), tonumber(month), tonumber(today)
   if not year or not month or not today then return end
+
+  local currentMonth = year * 12 + month - 1
+  shownMonth = viewedMonth or currentMonth
+  if shownMonth ~= currentMonth then
+    year, month, today = math.floor(shownMonth / 12), shownMonth % 12 + 1, nil
+  end
+  local monthKey = string.format("%04d-%02d", year, month)
   local count = monthDays(year, month)
-  syncEvents(date:sub(1, 7), year, month, count)
+  syncEvents(monthKey, year, month, count)
   local selectedEvents = selected and eventDays[selected]
   if not selectedEvents then selected, selectedPage = nil, 1 end
   if selectedEvents then selectedPage = math.min(selectedPage, math.ceil(#selectedEvents / PAGE_SIZE)) end
-  local signatureParts = { date, tostring(selected), tostring(selectedPage) }
+  local signatureParts = { date, monthKey, tostring(selected), tostring(selectedPage) }
   for day = 1, count do
     signatureParts[#signatureParts + 1] = eventDays[day] and "+" or "."
   end
@@ -137,15 +168,14 @@ function update()
   local signature = table.concat(signatureParts, "\n")
   if signature == lastSignature then return end
   lastSignature = signature
+  local monthTime = os.time({ year = year, month = month, day = 15, hour = 12 })
 
   local labels = {}
   for i, name in ipairs(WEEKDAYS) do
     labels[i] = cell(name, (name == "Sa" or name == "Su") and "tertiary" or "secondary")
   end
   local rows = {
-    tree.leaf(ui.row({ width = WIDTH, height = 22, align = "center" }, {
-      label(noctalia.formatTime("{:%B %Y}"), "on_surface", 14),
-    }), 22),
+    monthHeader(noctalia.formatTime("{:%B %Y}", monthTime)),
     ui.row({ width = WIDTH }, labels),
   }
 
@@ -169,9 +199,10 @@ function update()
     end
     table.insert(rows, ui.row({ width = WIDTH }, days))
   end
-  local branches = { tree.branch(title("CALENDAR", "calendar", "primary"), rows) }
-  if selectedEvents then table.insert(branches, agenda(noctalia.formatTime("{:%b}"), selectedEvents)) end
-  desktopWidget.render(ui.column({ width = tree.width(WIDTH), height = 308, align = "start" }, {
+  local monthGrid = tree.leaf(ui.column({ width = WIDTH }, rows), 26 + (#rows - 1) * 20, 13)
+  local branches = { tree.branch(title("CALENDAR", "calendar", "primary"), { monthGrid }) }
+  if selectedEvents then table.insert(branches, agenda(noctalia.formatTime("{:%b}", monthTime), selectedEvents)) end
+  desktopWidget.render(ui.column({ width = tree.width(WIDTH), height = 320, align = "start" }, {
     tree.root("left", WIDTH, branches),
   }))
 end
