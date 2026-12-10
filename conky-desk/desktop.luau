@@ -59,19 +59,19 @@ local function meter(value, width, color)
 end
 
 local function packed(width, children)
-  return ui.row({ width = width, height = 17, gap = 7, align = "center", justify = "end" }, children)
+  return ui.row({ width = width, height = 20, gap = 7, align = "center", justify = "end" }, children)
 end
 
 local function withGraph(reading, graph, graphHeight)
   return tree.leaf(ui.column({ width = INNER, gap = 3, align = "end" }, { reading, graph }),
-    20 + graphHeight, 9)
+    23 + graphHeight, 10)
 end
 
 local function dataRow(name, value, width, fieldWidth, color)
   fieldWidth = fieldWidth or 59
   return packed(width, {
     label("[" .. value .. "]", width - fieldWidth - 7, color or "on_surface", "right"),
-    label(name, fieldWidth, MUTED, "start"),
+    tree.field(textLabel(name, fieldWidth - 4), fieldWidth),
   })
 end
 
@@ -163,11 +163,13 @@ local function systemSection(stats, cores, details)
   return section("SYSTEM", "device-desktop", rows)
 end
 
-local function diskLight(caption, value, lit, color)
+local function diskRow(caption, value, lit, color)
+  local fieldWidth = 44
+  local markerColor = color and (lit and color or "outline_variant")
   return packed(INNER, {
-    label("[" .. rate(value) .. "]", nil, "on_surface"),
-    ui.box({ width = 5, height = 5, radius = 0, fill = lit and color or "outline_variant" }),
-    label(caption, 40, lit and color or MUTED, "start"),
+    label("[" .. value .. "]", INNER - fieldWidth - 19, "on_surface", "right"),
+    ui.box({ width = 5, height = 5, radius = 0, fill = markerColor }),
+    tree.field(textLabel(caption, fieldWidth - 4, lit and color or MUTED), fieldWidth),
   })
 end
 
@@ -185,8 +187,8 @@ local function resourceSection(stats, details, readLit, writeLit)
   appendProcesses(memory, details.ramTop, "ram")
 
   local disks = {
-    diskLight("Read", details.diskRead, readLit, "tertiary"),
-    diskLight("Write", details.diskWrite, writeLit, "primary"),
+    diskRow("Read", rate(details.diskRead), readLit, "tertiary"),
+    diskRow("Write", rate(details.diskWrite), writeLit, "primary"),
   }
   local mounts = noctalia.diskMounts()
   local paths = { "/" }
@@ -197,7 +199,7 @@ local function resourceSection(stats, details, readLit, writeLit)
     local disk = noctalia.diskStats(path)
     if disk and disk.totalBytes and disk.freeBytes then
       table.insert(disks, withGraph(
-        dataRow(path, bytes(disk.totalBytes - disk.freeBytes) .. " / " .. bytes(disk.totalBytes), INNER, 40),
+        diskRow(path, bytes(disk.totalBytes - disk.freeBytes) .. " / " .. bytes(disk.totalBytes)),
         meter(disk.usagePercent, 158, "secondary"), 5))
     end
   end

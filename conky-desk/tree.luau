@@ -16,6 +16,24 @@ local function stroke(width, height, visible)
   return ui.box({ width = width, height = height, fill = visible and STEM or nil })
 end
 
+local function horizontal(width, height, anchor)
+  return ui.column({ width = width, height = height, align = "stretch" }, {
+    ui.box({ height = anchor }),
+    stroke(width, 1, true),
+  })
+end
+
+function tree.field(content, width)
+  -- Reserve a fixed label column, then draw across its unused space to the tree.
+  -- Start the odd-height band at y=1 so its line lands on the rail's integer y=10 joint.
+  return ui.column({ width = width, height = ROW_HEIGHT }, {
+    ui.box({ height = 1 }),
+    ui.row({ width = width, height = ROW_HEIGHT - 1, gap = 3, align = "center" }, {
+      content, ui.box({ width = 1, height = 1, flexGrow = 1, fill = STEM }),
+    }),
+  })
+end
+
 function tree.branch(title, rows)
   return { heading = title, children = rows }
 end
@@ -51,7 +69,8 @@ local function caption(side, width, content, height, anchor, hasChildren, capInd
     stroke(1, anchor, false), stroke(1, height - anchor, hasChildren),
   })
   if capIndent then
-    content = ui.row({ gap = 6, align = "center" }, outward(side, content, stroke(capIndent, 1, true)))
+    content = ui.row({ height = height, gap = 6, align = "center" },
+      outward(side, content, horizontal(capIndent, height, anchor)))
   end
   return ui.row({ width = width, height = height, gap = capIndent and 0 or 5, align = "center", justify = edge },
     outward(side, content, starter))
@@ -103,10 +122,7 @@ function tree.root(side, width, branches, cap, spacing)
     })
   end
   if BAR_LINK == 0 then return body end
-  local leader = ui.column({ width = BAR_LINK }, {
-    ui.box({ height = cap and 20 or 10 }),
-    stroke(BAR_LINK, 1, true),
-  })
+  local leader = cap and horizontal(BAR_LINK, 40, 20) or horizontal(BAR_LINK, ROW_HEIGHT, ROW_HEIGHT / 2)
   return ui.row({ width = available + BAR_LINK, align = "start" }, outward(side, body, leader))
 end
 
