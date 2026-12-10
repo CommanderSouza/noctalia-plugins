@@ -59,3 +59,16 @@ icon = "brain"
 description = "Live Claude Code sessions: what each is doing, which need you, plan limits, and jump to its terminal."
 plugin_api = 43
 tags = ["bar", "panel", "launcher", "service", "ai", "development", "productivity", "hyprland", "niri", "sway"]
+
+[[plugin]]
+id = "ricardo/conky-desk"
+name = "Conky Desk"
+version = "0.1.0"
+updated_at = 1796912173
+added_at = 1796912173
+author = "ricardo"
+license = "GPL-3.0-or-later"
+icon = "terminal-2"
+description = "A Conky-style desktop readout for system metrics, weather, and now playing."
+plugin_api = 51
+tags = ["desktop", "system", "weather", "music"]

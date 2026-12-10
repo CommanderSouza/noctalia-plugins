@@ -1,8 +1,8 @@
 # Ricardo's Noctalia plugins
 
 This Git source follows the community-plugins layout: each plugin lives in a
-top-level directory named after the second half of its manifest ID. These are
-local forks; their original IDs are retained to preserve existing settings.
+top-level directory named after the second half of its manifest ID. Forks retain
+their original IDs to preserve existing settings.
 
 | Directory | Plugin ID |
 | --- | --- |
@@ -10,6 +10,7 @@ local forks; their original IDs are retained to preserve existing settings.
 | `umbriel-settings/` | `ricardo/umbriel-settings` |
 | `vm-manager/` | `ricardo/vm-manager` |
 | `claude-sessions/` | `lfdominguez/claude-sessions` |
+| [Conky Desk](conky-desk/) | `ricardo/conky-desk` |
 
 `catalog.toml` is generated from the manifests and is required by Noctalia
 when this repository is used as a Git source. After a manifest/version change,
@@ -39,3 +40,4 @@ Thanks to these open source projects:
 - VM Manager by tiobaka (MIT): base of `vm-manager/`.
 - [Claude Sessions](https://noctalia.dev/plugins/community/claude-sessions) by lfdominguez (MIT): base of `claude-sessions/`. The fork opens sessions in their own kitty window with the `claude-code` app ID instead of a tab in an existing kitty, and animates the bar icon after [Claude Companion](https://noctalia.dev/plugins/community/claude-companion) by lowcache (MIT).
 - [Noctalia community plugins](https://github.com/noctalia-dev/community-plugins): the repository layout and catalog script this source follows.
+- [Conky](https://github.com/brndnmtthws/conky) (GPL-3.0 and BSD-3-Clause components): design inspiration for [Conky Desk](conky-desk/).

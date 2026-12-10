@@ -1,0 +1,116 @@
+-- SPDX-License-Identifier: GPL-3.0-or-later
+
+local system = {}
+local details = { cpuTop = {}, ramTop = {}, temperatures = {}, fans = {} }
+local nextDetails = 0
+local nextSensors = 0
+local detailsPending = false
+local identityRequested = false
+local previousDisk
+
+local function sampleProcesses()
+  if detailsPending then return end
+  detailsPending = noctalia.runAsync({ "env", "LC_ALL=C", "ps", "-eo", "stat=,pcpu=,pmem=,comm=", "--sort=-pcpu" }, function(result)
+    detailsPending = false
+    if result.exitCode ~= 0 then return end
+
+    local processes, running = {}, 0
+    for state, cpu, ram, name in result.stdout:gmatch("([^%s]+)%s+([%d.]+)%s+([%d.]+)%s+([^\r\n]+)") do
+      if state:sub(1, 1) == "R" then running += 1 end
+      table.insert(processes, { name = name, cpu = tonumber(cpu), ram = tonumber(ram) })
+    end
+
+    details.processes = #processes
+    details.running = running
+    details.cpuTop = {}
+    for i = 1, math.min(3, #processes) do details.cpuTop[i] = processes[i] end
+    table.sort(processes, function(a, b)
+      if a.ram ~= b.ram then return a.ram > b.ram end
+      return a.name < b.name
+    end)
+    details.ramTop = {}
+    for i = 1, math.min(3, #processes) do details.ramTop[i] = processes[i] end
+  end)
+end
+
+local function sampleNetwork()
+  if not noctalia.commandExists("ip") then return end
+  -- This is a route lookup in the kernel, not a connection to the address.
+  noctalia.runAsync({ "ip", "-j", "-4", "route", "get", "1.1.1.1" }, function(result)
+    local routes = result.exitCode == 0 and noctalia.json.decode(result.stdout)
+    local route = type(routes) == "table" and routes[1]
+    details.interface = route and route.dev or nil
+    details.address = route and route.prefsrc or nil
+  end)
+end
+
+local function sampleSensors()
+  noctalia.runAsync({ "sh", noctalia.pluginDir() .. "/sensors.sh" }, function(result)
+    if result.exitCode ~= 0 then return end
+    local temperatures, fans = {}, {}
+    for kind, raw, label in result.stdout:gmatch("(%a+)\t([%-]?%d+)\t([^\r\n]+)") do
+      local value = tonumber(raw)
+      if kind == "temp" and value > -50000 and value < 150000 then
+        table.insert(temperatures, { label = label, value = value / 1000 })
+      elseif kind == "fan" and value >= 0 then
+        table.insert(fans, { label = label, value = value })
+      end
+    end
+    details.temperatures = temperatures
+    details.fans = fans
+  end)
+end
+
+local function sampleDisk(now)
+  noctalia.readFileAsync("/proc/diskstats", function(text)
+    if not text then return end
+    local reads, writes = 0, 0
+    for line in text:gmatch("[^\n]+") do
+      local name, readSectors, writeSectors = line:match(
+        "^%s*%d+%s+%d+%s+(%S+)%s+%d+%s+%d+%s+(%d+)%s+%d+%s+%d+%s+%d+%s+(%d+)"
+      )
+      -- Count entire devices, not their partitions or the device-mapper layer above them.
+      if name and (name:match("^[svh]d%a+$") or name:match("^nvme%d+n%d+$") or name:match("^mmcblk%d+$")) then
+        reads += tonumber(readSectors)
+        writes += tonumber(writeSectors)
+      end
+    end
+    if previousDisk and now > previousDisk.time and reads >= previousDisk.reads and writes >= previousDisk.writes then
+      local factor = 512000 / (now - previousDisk.time)
+      details.diskRead = (reads - previousDisk.reads) * factor
+      details.diskWrite = (writes - previousDisk.writes) * factor
+    else
+      details.diskRead, details.diskWrite = nil, nil
+    end
+    previousDisk = { reads = reads, writes = writes, time = now }
+  end)
+end
+
+function system.sample(now)
+  if not identityRequested then
+    identityRequested = true
+    noctalia.readFileAsync("/proc/sys/kernel/osrelease", function(text)
+      details.kernel = text and text:match("^%S+")
+    end)
+    noctalia.readFileAsync("/proc/cpuinfo", function(text)
+      details.cpuName = text and text:match("model name%s*:%s*([^\n]+)")
+    end)
+  end
+  if now >= nextDetails then
+    nextDetails = now + 8000
+    noctalia.readFileAsync("/proc/uptime", function(text)
+      details.uptime = text and tonumber(text:match("^[%d.]+"))
+    end)
+    sampleDisk(now)
+    sampleProcesses()
+    sampleNetwork()
+  end
+  if now >= nextSensors then
+    nextSensors = now + 15000
+    sampleSensors()
+  end
+
+  return details
+end
+
+return system
