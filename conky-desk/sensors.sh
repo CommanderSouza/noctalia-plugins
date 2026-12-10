@@ -20,3 +20,11 @@ for chip in /sys/class/hwmon/hwmon*; do
         esac
     done
 done
+
+for supply in /sys/class/power_supply/*; do
+    [ -r "$supply/type" ] && [ -r "$supply/capacity" ] && [ -r "$supply/status" ] || continue
+    IFS= read -r type < "$supply/type" && [ "$type" = Battery ] || continue
+    IFS= read -r capacity < "$supply/capacity" || continue
+    IFS= read -r status < "$supply/status" || continue
+    printf 'battery\t%s\t%s\n' "$capacity" "$status"
+done

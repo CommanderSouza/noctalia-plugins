@@ -1,17 +1,17 @@
 # Conky Desk
 
-A right-aligned system tree with separate left-aligned player and calendar trees for the Noctalia desktop. Branching lines, monospaced labels, and Noctalia's palette and glyphs give the widgets a Conky-style layout.
+A right-aligned system tree with separate left-aligned forecast, calendar, and player trees for the Noctalia desktop. Branching lines, monospaced labels, and Noctalia's palette and glyphs give the widgets a Conky-style layout.
 
 ![Conky Desk with demo telemetry, forecast, album art, lyrics, and calendar](docs/screenshot.png)
 
 ## Add it to your desktop
 
-Enable **Conky Desk** from your Noctalia plugin source, then add its system, music, and calendar entries in **Settings → Desktop → Toggle Editor**. Turn off their backgrounds for the transparent look. They can be paired with Noctalia's separate audio visualizer. Wallpaper depth effects can obscure widgets where foreground scenery is drawn over them.
+Enable **Conky Desk** from your Noctalia plugin source, then add any of its four desktop entries in **Settings → Desktop → Toggle Editor**. Turn off their backgrounds for the transparent look. They can be paired with Noctalia's separate audio visualizer. Wallpaper depth effects can obscure widgets where foreground scenery is drawn over them.
 
-- **Weather:** Enter a city such as `Porto, PT` in the system widget settings. Open-Meteo supplies current conditions, feels-like temperature, wind, humidity, sunrise and sunset, plus three days of weather glyphs and highs and lows. A blank city makes no weather requests.
-- **System:** See distribution, kernel, uptime, CPU and GPU history and temperatures, up to sixteen logical CPU meters, load averages, memory and swap, top processes, sensors and fans, filesystem usage, and network traffic. Read and write lights blink independently beside the disk I/O rates. Process CPU percentages are lifetime averages reported by `ps`.
+- **Forecast:** Enter a city such as `Porto, PT` in the forecast widget settings. Open-Meteo supplies current conditions, feels-like temperature, wind, humidity, sunrise and sunset, plus two days of weather glyphs and highs/lows. A blank city makes no weather requests.
+- **System:** The hostname branch shows kernel, architecture, uptime, and battery. Nested branches show CPU and GPU history and temperatures, up to sixteen logical CPU meters, load averages, memory and swap, top processes, sensors and fans, filesystem usage, and network traffic. Read and write lights blink independently beside the disk I/O rates. Process CPU percentages are lifetime averages reported by `ps`.
 - **Now playing:** Shows artwork supplied by Noctalia's active MPRIS player, including local files and HTTPS covers. Previous, play/pause, and next work from the widget. For local songs it tries a sibling `.lrc` file first. The optional LRCLIB lookup sends title, artist and, when known, duration. Disable **Look up lyrics on LRCLIB** to use only local lyrics.
-- **Calendar:** Displays the local month in a compact Monday-first grid, with the current day accented and no background.
+- **Calendar:** Displays the local month in a compact Sunday-first grid by default. Turn off **Start the week on Sunday** for Monday first. Dates with events from Noctalia's configured calendars have a dot; select one to open its agenda branch. The event view is read-only.
 
 Conky Desk uses Noctalia's shared monitor, Linux `/proc` and `/sys`, and the standard `ps` and `ip` tools. Missing sensors or unavailable metrics are shown without requiring extra packages. Turn off **Monitor GPU** to avoid requesting discrete-GPU samples for this widget.
 

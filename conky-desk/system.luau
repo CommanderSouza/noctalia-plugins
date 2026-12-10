@@ -51,17 +51,20 @@ end
 local function sampleSensors()
   noctalia.runAsync({ "sh", noctalia.pluginDir() .. "/sensors.sh" }, function(result)
     if result.exitCode ~= 0 then return end
-    local temperatures, fans = {}, {}
+    local temperatures, fans, battery = {}, {}, nil
     for kind, raw, label in result.stdout:gmatch("(%a+)\t([%-]?%d+)\t([^\r\n]+)") do
       local value = tonumber(raw)
       if kind == "temp" and value > -50000 and value < 150000 then
         table.insert(temperatures, { label = label, value = value / 1000 })
       elseif kind == "fan" and value >= 0 then
         table.insert(fans, { label = label, value = value })
+      elseif kind == "battery" and not battery and value >= 0 and value <= 100 then
+        battery = { capacity = value, status = label }
       end
     end
     details.temperatures = temperatures
     details.fans = fans
+    details.battery = battery
   end)
 end
 
@@ -102,6 +105,11 @@ end
 function system.sample(now)
   if not identityRequested then
     identityRequested = true
+    noctalia.runAsync({ "uname", "-n", "-m" }, function(result)
+      if result.exitCode == 0 then
+        details.hostname, details.machine = result.stdout:match("^(%S+)%s+(%S+)")
+      end
+    end)
     noctalia.readFileAsync("/proc/sys/kernel/osrelease", function(text)
       details.kernel = text and text:match("^%S+")
     end)
