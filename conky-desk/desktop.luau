@@ -6,11 +6,14 @@ local online = require("./online.luau")
 local WIDTH = noctalia.getConfig("width") or 352
 local FONT = noctalia.getConfig("font_family") or "monospace"
 local CITY = (noctalia.getConfig("weather_city") or ""):match("^%s*(.-)%s*$")
-local ONLINE_LYRICS = noctalia.getConfig("online_lyrics") ~= false
 local SHOW_GPU = noctalia.getConfig("show_gpu") ~= false
 local MUTED = "on_surface_variant"
 local HALF = (WIDTH - 12) / 2
 local gpuRequested = false
+local nextSample = 0
+local cpuHistory, gpuHistory = {}, {}
+local liveStats, liveCores, details = {}, {}, nil
+local lastRead, lastWrite
 
 local function label(text, width, color, align, size)
   local content = ui.label({
@@ -26,17 +29,18 @@ local function glyph(name, color, size)
   return ui.glyph({ name = name, color = color or "primary", size = size or 15 })
 end
 
-local function line(width)
-  return ui.box({ width = width, height = 1, fill = "outline_variant" })
-end
-
 local function section(title, icon, rows)
-  local heading = ui.row({ gap = 8, align = "center" }, {
-    glyph(icon), label(title, nil, "primary", nil, 12), ui.box({
+  local heading = ui.row({ width = WIDTH, gap = 8, align = "center" }, {
+    ui.box({
       width = 1, flexGrow = 1, height = 1, fill = "outline_variant",
-    }),
+    }), label(title, nil, "primary", nil, 12), glyph(icon),
   })
-  return ui.column({ width = WIDTH, gap = 4 }, { heading, ui.column({ gap = 2 }, rows) })
+  return ui.row({ gap = 8, align = "stretch" }, {
+    ui.column({ width = WIDTH, gap = 4, align = "end" }, {
+      heading, ui.column({ width = WIDTH, gap = 2, align = "end" }, rows),
+    }),
+    ui.box({ width = 1, fill = "outline_variant" }),
+  })
 end
 
 local function percent(value)
@@ -56,8 +60,8 @@ end
 
 local function metric(name, value, detail, color)
   return ui.row({ width = WIDTH, height = 17, gap = 8, align = "center" }, {
-    label(name, 60), meter(value, WIDTH - 202, color),
-    label(percent(value), 38, "on_surface", "right"), label(detail, 80, MUTED, "right"),
+    label(detail, 80, MUTED, "right"), label(percent(value), 38, "on_surface", "right"),
+    meter(value, WIDTH - 202, color), label(name, 60, MUTED, "right"),
   })
 end
 
@@ -67,17 +71,17 @@ end
 
 local function dataRow(name, value, width, valueWidth)
   return ui.row({ width = width, height = 17, gap = 6, align = "center" }, {
-    label(name, width - valueWidth - 6), label(value, valueWidth, "on_surface", "right"),
+    label(value, valueWidth, "on_surface", "right"), label(name, width - valueWidth - 6, MUTED, "right"),
   })
 end
 
 local function sensorRows(title, readings, format)
-  local rows = { label(title, HALF, "secondary", nil, 11) }
+  local rows = { label(title, HALF, "secondary", "right", 11) }
   for i = 1, math.min(3, #readings) do
     local item = readings[i]
     table.insert(rows, dataRow(item.label, format(item.value), HALF, 70))
   end
-  if #readings == 0 then table.insert(rows, label("No readings", HALF)) end
+  if #readings == 0 then table.insert(rows, label("No readings", HALF, MUTED, "right")) end
   return ui.column({ width = HALF, gap = 3 }, rows)
 end
 
@@ -101,16 +105,31 @@ end
 
 local function core(index, value)
   return ui.row({ width = HALF, height = 16, gap = 6, align = "center" }, {
-    label(string.format("%02d", index - 1), 24, MUTED, nil, 11),
-    meter(value, HALF - 74, "secondary"), label(percent(value), 38, "on_surface", "right", 11),
+    label(percent(value), 38, "on_surface", "right", 11), meter(value, HALF - 74, "secondary"),
+    label(string.format("%02d", index - 1), 24, MUTED, "right", 11),
+  })
+end
+
+local function history(parent, value)
+  if value == nil then return end
+  if #parent == 48 then table.remove(parent, 1) end
+  table.insert(parent, math.clamp(value / 100, 0, 1))
+end
+
+local function usageGraph(name, stats, values, color)
+  return ui.column({ width = HALF, gap = 3, align = "end" }, {
+    dataRow(name, percent(stats.usagePercent) .. " · " .. temp(stats.tempC), HALF, HALF - 40),
+    ui.graph({ width = HALF, height = 24, values = values, color = color, lineWidth = 1.5, fillOpacity = 0.14 }),
   })
 end
 
 local function systemSection(stats, cores, details)
   local cpu, gpu = stats.cpu or {}, stats.gpu or {}
-  local rows = { label(details.cpuName or "", WIDTH, MUTED, nil, 11) }
-  table.insert(rows, metric("CPU", cpu.usagePercent, temp(cpu.tempC), "primary"))
-  if SHOW_GPU then table.insert(rows, metric("GPU", gpu.usagePercent, temp(gpu.tempC), "secondary")) end
+  local rows = { label(details.cpuName or "", WIDTH, MUTED, "right", 11) }
+  table.insert(rows, pair(
+    SHOW_GPU and usageGraph("GPU", gpu, gpuHistory, "secondary") or ui.box({ width = HALF }),
+    usageGraph("CPU", cpu, cpuHistory, "primary")
+  ))
   for i = 1, math.min(16, #cores), 2 do
     table.insert(rows, pair(core(i, cores[i]), cores[i + 1] and core(i + 1, cores[i + 1]) or ui.box({ width = HALF })))
   end
@@ -128,16 +147,16 @@ local function memorySection(stats)
   local total = ram.totalMb and bytes(ram.totalMb * 1024 ^ 2) or "—"
   local rows = {
     metric("RAM", ram.usagePercent, "", "tertiary"),
-    dataRow("Memory used", used .. " / " .. total, WIDTH, 168),
+    dataRow("Memory used", used .. " / " .. total, WIDTH, WIDTH - 106),
   }
   if swap.totalMb and swap.totalMb > 0 and swap.usedMb then
-    table.insert(rows, dataRow("Swap", bytes(swap.usedMb * 1024 ^ 2) .. " / " .. bytes(swap.totalMb * 1024 ^ 2), WIDTH, 168))
+    table.insert(rows, dataRow("Swap", bytes(swap.usedMb * 1024 ^ 2) .. " / " .. bytes(swap.totalMb * 1024 ^ 2), WIDTH, WIDTH - 106))
   end
   return section("MEMORY", "device-desktop", rows)
 end
 
 local function processColumn(title, processes, field)
-  local rows = { label(title, HALF, "secondary", nil, 11) }
+  local rows = { label(title, HALF, "secondary", "right", 11) }
   for _, process in ipairs(processes) do
     table.insert(rows, dataRow(process.name, string.format("%.1f%%", process[field]), HALF, 54))
   end
@@ -147,12 +166,19 @@ end
 local function processesSection(details)
   local total = details.processes and string.format("%d total  /  %d running", details.processes, details.running) or "Sampling"
   return section("PROCESSES", "activity", {
-    dataRow("Tasks", total, WIDTH, 200),
+    dataRow("Tasks", total, WIDTH, WIDTH - 68),
     pair(processColumn("TOP CPU", details.cpuTop, "cpu"), processColumn("TOP RAM", details.ramTop, "ram")),
   })
 end
 
-local function diskSection(details)
+local function diskLight(caption, lit, color)
+  return ui.row({ width = 67, gap = 5, align = "center", justify = "end" }, {
+    label(caption, nil, lit and color or MUTED, nil, 10),
+    ui.box({ width = 6, height = 6, radius = 3, fill = lit and color or "outline_variant" }),
+  })
+end
+
+local function diskSection(details, readLit, writeLit)
   local rows = {}
   local mounts = noctalia.diskMounts()
   local paths = { "/" }
@@ -165,11 +191,14 @@ local function diskSection(details)
       table.insert(rows, metric(path, disk.usagePercent, bytes(disk.totalBytes - disk.freeBytes), "secondary"))
     end
   end
-  if #rows == 0 then table.insert(rows, label("Waiting for disk readings", WIDTH)) end
+  if #rows == 0 then table.insert(rows, label("Waiting for disk readings", WIDTH, MUTED, "right")) end
   table.insert(rows, pair(
     dataRow("↓ Read", rate(details.diskRead), HALF, 92),
     dataRow("↑ Write", rate(details.diskWrite), HALF, 92)
   ))
+  table.insert(rows, ui.row({ width = WIDTH, gap = 3, justify = "end", align = "center" }, {
+    diskLight("READ", readLit, "tertiary"), diskLight("WRITE", writeLit, "primary"),
+  }))
   return section("FILESYSTEMS", "device-floppy", rows)
 end
 
@@ -177,7 +206,7 @@ local function networkSection(stats, details)
   local net = stats.net or {}
   local traffic = details.interface and net.interfaces and net.interfaces[details.interface] or net
   return section("NETWORK", "network", {
-    dataRow(details.interface or "Interface", details.address or "—", WIDTH, 154),
+    dataRow(details.interface or "Interface", details.address or "—", WIDTH, WIDTH - 110),
     pair(
       dataRow("↓ Down", rate(traffic.rxBytesPerSec), HALF, 92),
       dataRow("↑ Up", rate(traffic.txBytesPerSec), HALF, 92)
@@ -198,7 +227,7 @@ end
 
 local function weatherSection(now)
   local data, status, place = online.weather(CITY, now)
-  if not data then return section("WEATHER", "cloud", { label(status, WIDTH) }) end
+  if not data then return section("WEATHER", "cloud", { label(status, WIDTH, MUTED, "right") }) end
   local text, icon = condition(data.current.weather_code)
   local rows = {
     dataRow((place or CITY) .. " · " .. text, temp(data.current.temperature_2m), WIDTH, 66),
@@ -215,82 +244,48 @@ local function weatherSection(now)
   return section("WEATHER", icon, rows)
 end
 
-local function formatDuration(ms)
-  local seconds = math.max(0, math.floor(ms / 1000))
-  return string.format("%d:%02d", math.floor(seconds / 60), seconds % 60)
-end
-
-local function control(icon, handler, color)
-  return ui.row({ width = 28, height = 24, align = "center", justify = "center", onClick = handler },
-    { glyph(icon, color) })
-end
-
-function previousTrack()
-  noctalia.runAsync({ "noctalia", "msg", "media", "previous" })
-end
-
-function togglePlayback()
-  noctalia.runAsync({ "noctalia", "msg", "media", "toggle" })
-end
-
-function nextTrack()
-  noctalia.runAsync({ "noctalia", "msg", "media", "next" })
-end
-
-local function mediaSection(now)
-  local player = noctalia.mediaPlayer()
-  if not player or player.title == "" or player.status == "Stopped" then
-    online.lyrics(nil, "", ONLINE_LYRICS, now)
-    return section("NOW PLAYING", "music", { label("Nothing playing", WIDTH) })
-  end
-  local artist = table.concat(player.artists or {}, ", ")
-  local current, nextLine = online.lyrics(player, artist, ONLINE_LYRICS, now)
-  local rows = {
-    label(player.title, WIDTH, "on_surface", nil, 15),
-    ui.row({ width = WIDTH, gap = 4, align = "center" }, {
-      label(artist ~= "" and artist or player.identity, WIDTH - 96),
-      control("player-skip-back", "previousTrack", MUTED),
-      control(player.status == "Playing" and "player-pause" or "player-play", "togglePlayback", "primary"),
-      control("player-skip-forward", "nextTrack", MUTED),
-    }),
-    ui.row({ width = WIDTH, gap = 8, align = "center" }, {
-      label(formatDuration(player.positionMs), 44),
-      meter(player.lengthMs > 0 and 100 * player.positionMs / player.lengthMs or 0, WIDTH - 104, "primary"),
-      label(formatDuration(player.lengthMs), 44, MUTED, "right"),
-    }),
-  }
-  if current then table.insert(rows, label(current, WIDTH, "primary")) end
-  if nextLine then table.insert(rows, label(nextLine, WIDTH)) end
-  return section("NOW PLAYING", "music", rows)
-end
-
 function update()
   if SHOW_GPU and not gpuRequested then gpuRequested = noctalia.setGpuMonitoring(true) end
   local now = noctalia.nowMs()
-  local details = system.sample(now)
-  local stats = noctalia.systemStats() or {}
-  desktopWidget.render(ui.column({ width = WIDTH, gap = 8 }, {
-    ui.column({ width = WIDTH, gap = 3 }, {
-      ui.row({ width = WIDTH, gap = 9, align = "center" }, {
-        glyph("terminal-2", "primary", 17), label("CONKY DESK", WIDTH - 110, "on_surface", nil, 17),
-        label(noctalia.formatTime("{:%H:%M}"), 78, "primary", "right", 16),
-      }),
-      line(WIDTH),
-      dataRow(noctalia.formatTime("{:%a %d %b %Y}"), "↑ " .. uptime(details.uptime), WIDTH, 128),
-      label(details.kernel and ("Linux " .. details.kernel) or "Linux", WIDTH, MUTED, nil, 11),
+  local sampled = now >= nextSample
+  if sampled then
+    nextSample = now + 1000
+    details = system.sample(now)
+    liveStats = noctalia.systemStats() or {}
+    liveCores = noctalia.cpuCores() or {}
+    history(cpuHistory, liveStats.cpu and liveStats.cpu.usagePercent)
+    history(gpuHistory, SHOW_GPU and liveStats.gpu and liveStats.gpu.usagePercent or nil)
+  end
+  system.sampleDisk(now)
+  if not details then return end
+  local readLit = now < (details.readUntil or 0)
+  local writeLit = now < (details.writeUntil or 0)
+  if not sampled and readLit == lastRead and writeLit == lastWrite then return end
+  lastRead, lastWrite = readLit, writeLit
+
+  local osName = details.os or "Linux"
+  if details.arch and osName ~= "Arch Linux" then osName = "Arch Linux / " .. osName end
+  local osHeading = ui.row({ width = WIDTH, gap = 8, align = "center", justify = "end" }, {
+    label(osName, WIDTH - 30, "on_surface", "right", 16),
+    details.arch and label("", 20, "primary", "center", 17) or glyph("terminal-2"),
+  })
+  desktopWidget.render(ui.column({ gap = 8, align = "end" }, {
+    ui.column({ width = WIDTH + 9, gap = 2, align = "end" }, {
+      osHeading,
+      dataRow("Kernel", details.kernel or "—", WIDTH, WIDTH - 68),
+      dataRow("Uptime", uptime(details.uptime), WIDTH, WIDTH - 68),
     }),
     weatherSection(now),
-    systemSection(stats, noctalia.cpuCores() or {}, details),
-    memorySection(stats),
+    systemSection(liveStats, liveCores, details),
+    memorySection(liveStats),
     processesSection(details),
     section("SENSORS", "temperature", {
       pair(sensorRows("TEMPERATURE", details.temperatures, temp),
         sensorRows("FAN SPEED", details.fans, function(value) return string.format("%d RPM", math.floor(value)) end)),
     }),
-    diskSection(details),
-    networkSection(stats, details),
-    mediaSection(now),
+    diskSection(details, readLit, writeLit),
+    networkSection(liveStats, details),
   }))
 end
 
-noctalia.setUpdateInterval(1000)
+noctalia.setUpdateInterval(200)

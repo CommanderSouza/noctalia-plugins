@@ -7,6 +7,8 @@ local nextSensors = 0
 local detailsPending = false
 local identityRequested = false
 local previousDisk
+local rateBase
+local diskPending = false
 
 local function sampleProcesses()
   if detailsPending then return end
@@ -16,8 +18,10 @@ local function sampleProcesses()
 
     local processes, running = {}, 0
     for state, cpu, ram, name in result.stdout:gmatch("([^%s]+)%s+([%d.]+)%s+([%d.]+)%s+([^\r\n]+)") do
-      if state:sub(1, 1) == "R" then running += 1 end
-      table.insert(processes, { name = name, cpu = tonumber(cpu), ram = tonumber(ram) })
+      if name ~= "ps" then
+        if state:sub(1, 1) == "R" then running += 1 end
+        table.insert(processes, { name = name, cpu = tonumber(cpu), ram = tonumber(ram) })
+      end
     end
 
     details.processes = #processes
@@ -61,8 +65,10 @@ local function sampleSensors()
   end)
 end
 
-local function sampleDisk(now)
-  noctalia.readFileAsync("/proc/diskstats", function(text)
+function system.sampleDisk(now)
+  if diskPending then return end
+  diskPending = noctalia.readFileAsync("/proc/diskstats", function(text)
+    diskPending = false
     if not text then return end
     local reads, writes = 0, 0
     for line in text:gmatch("[^\n]+") do
@@ -75,14 +81,21 @@ local function sampleDisk(now)
         writes += tonumber(writeSectors)
       end
     end
-    if previousDisk and now > previousDisk.time and reads >= previousDisk.reads and writes >= previousDisk.writes then
-      local factor = 512000 / (now - previousDisk.time)
-      details.diskRead = (reads - previousDisk.reads) * factor
-      details.diskWrite = (writes - previousDisk.writes) * factor
-    else
+    local current = { reads = reads, writes = writes, time = now }
+    if not previousDisk or reads < previousDisk.reads or writes < previousDisk.writes then
+      rateBase = current
       details.diskRead, details.diskWrite = nil, nil
+    else
+      if reads > previousDisk.reads then details.readUntil = now + 350 end
+      if writes > previousDisk.writes then details.writeUntil = now + 350 end
+      if now - rateBase.time >= 1000 then
+        local factor = 512000 / (now - rateBase.time)
+        details.diskRead = (reads - rateBase.reads) * factor
+        details.diskWrite = (writes - rateBase.writes) * factor
+        rateBase = current
+      end
     end
-    previousDisk = { reads = reads, writes = writes, time = now }
+    previousDisk = current
   end)
 end
 
@@ -95,13 +108,21 @@ function system.sample(now)
     noctalia.readFileAsync("/proc/cpuinfo", function(text)
       details.cpuName = text and text:match("model name%s*:%s*([^\n]+)")
     end)
+    noctalia.readFileAsync("/etc/os-release", function(text)
+      if not text then return end
+      local fields = {}
+      for key, value in text:gmatch("([A-Z_]+)=([^\r\n]+)") do
+        fields[key] = value:gsub('^"(.*)"$', "%1")
+      end
+      details.arch = fields.ID == "arch" or (fields.ID_LIKE or ""):find("%f[%a]arch%f[%A]") ~= nil
+      details.os = fields.ID == "arch" and "Arch Linux" or fields.NAME
+    end)
   end
   if now >= nextDetails then
     nextDetails = now + 8000
     noctalia.readFileAsync("/proc/uptime", function(text)
       details.uptime = text and tonumber(text:match("^[%d.]+"))
     end)
-    sampleDisk(now)
     sampleProcesses()
     sampleNetwork()
   end
