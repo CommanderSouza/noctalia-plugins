@@ -77,30 +77,28 @@ end
 
 local function startLyrics(player, artist, key, allowOnline, now)
   lyrics.nextAt = math.huge
-  lyrics.status = "Looking for lyrics"
-  local function finish(text, plain, status, retry)
+  local function finish(text, plain, retry)
     if lyrics.key ~= key then return end
     lyrics.lines = type(text) == "string" and parseLrc(text) or {}
-    lyrics.plain = type(plain) == "string" and plain:match("[^\r\n]+") or nil
-    lyrics.status = status
+    lyrics.plain = type(plain) == "string" and plain:match("[^\r\n]*%S[^\r\n]*") or nil
     if retry then lyrics.nextAt = now + 60000 end
   end
 
   local function lookup()
     if lyrics.key ~= key then return end
     if not allowOnline or artist == "" then
-      finish(nil, nil, "No local lyrics")
+      finish(nil, nil)
       return
     end
     local url = "https://lrclib.net/api/get?track_name=" .. encode(player.title) .. "&artist_name=" .. encode(artist)
     if player.lengthMs > 0 then url ..= "&duration=" .. math.floor(player.lengthMs / 1000 + 0.5) end
     get(url, function(data, status)
       if data and data.instrumental then
-        finish(nil, nil, "Instrumental")
+        finish(nil, nil)
       elseif data then
-        finish(data.syncedLyrics, data.plainLyrics, "No lyrics found")
+        finish(data.syncedLyrics, data.plainLyrics)
       else
-        finish(nil, nil, status == 404 and "No lyrics found" or "Lyrics unavailable", status ~= 404)
+        finish(nil, nil, status ~= 404)
       end
     end)
   end
@@ -109,7 +107,7 @@ local function startLyrics(player, artist, key, allowOnline, now)
   local sidecar = file and file:gsub("%%(%x%x)", function(byte) return string.char(tonumber(byte, 16)) end)
     :match("^(.*)%.[^/.]+$")
   if sidecar and noctalia.readFileAsync(sidecar .. ".lrc", function(text)
-    if text and #parseLrc(text) > 0 then finish(text, nil, "No lyrics found") else lookup() end
+    if text and #parseLrc(text) > 0 then finish(text, nil) else lookup() end
   end) then return end
   lookup()
 end
@@ -121,12 +119,13 @@ function online.lyrics(player, artist, allowOnline, now)
   end
   local key = table.concat({ player.busName, player.trackId, player.title, artist, player.url }, "\n")
   if lyrics.key ~= key then lyrics = { key = key, nextAt = 0 } end
+  if player.status ~= "Playing" then return nil end
   if now >= lyrics.nextAt then startLyrics(player, artist, key, allowOnline, now) end
   local last, nextLine
   for _, line in ipairs(lyrics.lines or {}) do
     if line.ms <= player.positionMs then last = line.text else nextLine = line.text; break end
   end
-  return last or lyrics.plain or (not nextLine and lyrics.status or nil), nextLine
+  return last or (not nextLine and lyrics.plain or nil), nextLine
 end
 
 return online
