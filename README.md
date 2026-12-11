@@ -10,7 +10,10 @@ their original IDs to preserve existing settings.
 | `umbriel-settings/` | `ricardo/umbriel-settings` |
 | `vm-manager/` | `ricardo/vm-manager` |
 | `claude-sessions/` | `lfdominguez/claude-sessions` |
-| [Conky Desk](conky-desk/) | `ricardo/conky-desk` |
+| [Conky System](conky-desk/#conky-system) | `ricardo/conky-desk` |
+| [Conky Forecast](conky-desk/#conky-forecast) | `ricardo/conky-forecast` |
+| [Conky Calendar](conky-desk/#conky-calendar) | `ricardo/conky-calendar` |
+| [Conky Now Playing](conky-desk/#conky-now-playing) | `ricardo/conky-music` |
 
 `catalog.toml` is generated from the manifests and is required by Noctalia
 when this repository is used as a Git source. After a manifest/version change,

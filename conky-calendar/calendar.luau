@@ -1,7 +1,6 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
 local tree = require("./tree.luau")
-
 local FONT = noctalia.getConfig("font_family") or "monospace"
 local SUNDAY_FIRST = noctalia.getConfig("sunday_first") ~= false
 local CELL = 38

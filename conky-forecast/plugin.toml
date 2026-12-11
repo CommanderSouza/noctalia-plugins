@@ -1,0 +1,35 @@
+id = "ricardo/conky-forecast"
+name = "Conky Forecast"
+version = "0.7.0"
+plugin_api = 51
+author = "ricardo"
+license = "GPL-3.0-or-later"
+icon = "cloud"
+description = "A branching desktop forecast with local conditions and weather glyphs."
+tags = ["desktop", "weather"]
+dependencies = []
+
+[[desktop_widget]]
+id = "forecast"
+entry = "forecast.luau"
+
+  [[desktop_widget.setting]]
+  key = "font_family"
+  type = "string"
+  label_key = "font_family"
+  default = "monospace"
+
+  [[desktop_widget.setting]]
+  key = "weather_city"
+  type = "string"
+  label_key = "weather_city"
+  description_key = "weather_city_description"
+  default = ""
+
+  [[desktop_widget.setting]]
+  key = "bar_link"
+  type = "int"
+  label_key = "bar_link"
+  default = 0
+  min = 0
+  max = 80

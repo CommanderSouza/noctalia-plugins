@@ -62,13 +62,52 @@ tags = ["bar", "panel", "launcher", "service", "ai", "development", "productivit
 
 [[plugin]]
 id = "ricardo/conky-desk"
-name = "Conky Desk"
-version = "0.6.2"
-updated_at = 1796930831
+name = "Conky System"
+version = "0.7.0"
+updated_at = 1796952179
 added_at = 1796912173
 author = "ricardo"
 license = "GPL-3.0-or-later"
 icon = "terminal-2"
-description = "Branching desktop trees for system stats, weather, music, and a compact calendar."
+description = "A branching desktop readout for system metrics."
 plugin_api = 51
-tags = ["desktop", "system", "weather", "music"]
+tags = ["desktop", "system"]
+
+[[plugin]]
+id = "ricardo/conky-calendar"
+name = "Conky Calendar"
+version = "0.7.0"
+updated_at = 1796952179
+added_at = 1796952179
+author = "ricardo"
+license = "GPL-3.0-or-later"
+icon = "calendar"
+description = "A compact desktop month grid with branching agendas."
+plugin_api = 51
+tags = ["desktop", "calendar"]
+
+[[plugin]]
+id = "ricardo/conky-forecast"
+name = "Conky Forecast"
+version = "0.7.0"
+updated_at = 1796952179
+added_at = 1796952179
+author = "ricardo"
+license = "GPL-3.0-or-later"
+icon = "cloud"
+description = "A branching desktop forecast with local conditions and weather glyphs."
+plugin_api = 51
+tags = ["desktop", "weather"]
+
+[[plugin]]
+id = "ricardo/conky-music"
+name = "Conky Now Playing"
+version = "0.7.0"
+updated_at = 1796952179
+added_at = 1796952179
+author = "ricardo"
+license = "GPL-3.0-or-later"
+icon = "music"
+description = "A desktop media tree with artwork, playback controls, and lyrics."
+plugin_api = 51
+tags = ["desktop", "music", "media"]

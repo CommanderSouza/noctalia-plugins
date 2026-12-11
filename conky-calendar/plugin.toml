@@ -1,0 +1,34 @@
+id = "ricardo/conky-calendar"
+name = "Conky Calendar"
+version = "0.7.0"
+plugin_api = 51
+author = "ricardo"
+license = "GPL-3.0-or-later"
+icon = "calendar"
+description = "A compact desktop month grid with branching agendas."
+tags = ["desktop", "calendar"]
+dependencies = []
+
+[[desktop_widget]]
+id = "calendar"
+entry = "calendar.luau"
+
+  [[desktop_widget.setting]]
+  key = "font_family"
+  type = "string"
+  label_key = "font_family"
+  default = "monospace"
+
+  [[desktop_widget.setting]]
+  key = "sunday_first"
+  type = "bool"
+  label_key = "sunday_first"
+  default = true
+
+  [[desktop_widget.setting]]
+  key = "bar_link"
+  type = "int"
+  label_key = "bar_link"
+  default = 0
+  min = 0
+  max = 80

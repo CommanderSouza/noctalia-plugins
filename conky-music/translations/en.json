@@ -1,0 +1,7 @@
+{
+  "width": "Width",
+  "font_family": "Monospace font",
+  "bar_link": "Bar connector length",
+  "online_lyrics": "Look up lyrics on LRCLIB",
+  "online_lyrics_description": "Send track title, artist, and duration to LRCLIB when a local .lrc file is unavailable."
+}

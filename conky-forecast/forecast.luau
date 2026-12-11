@@ -1,6 +1,6 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
-local online = require("./online.luau")
+local weather = require("./weather.luau")
 local tree = require("./tree.luau")
 
 local WIDTH = 240
@@ -54,7 +54,7 @@ local function forecastDay(day, index, daily)
 end
 
 function update()
-  local data, status, city = online.weather(CITY, noctalia.nowMs())
+  local data, status, city = weather.current(CITY, noctalia.nowMs())
   local title = ui.row({ gap = 6, align = "center" }, {
     glyph("cloud", "primary", 15), label("FORECAST", "primary", 12, nil, "bold"),
   })

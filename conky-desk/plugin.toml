@@ -1,12 +1,12 @@
 id = "ricardo/conky-desk"
-name = "Conky Desk"
-version = "0.6.2"
+name = "Conky System"
+version = "0.7.0"
 plugin_api = 51
 author = "ricardo"
 license = "GPL-3.0-or-later"
 icon = "terminal-2"
-description = "Branching desktop trees for system stats, weather, music, and a compact calendar."
-tags = ["desktop", "system", "weather", "music"]
+description = "A branching desktop readout for system metrics."
+tags = ["desktop", "system"]
 dependencies = []
 
 [[desktop_widget]]
@@ -33,88 +33,6 @@ entry = "desktop.luau"
   label_key = "show_gpu"
   description_key = "show_gpu_description"
   default = true
-
-  [[desktop_widget.setting]]
-  key = "bar_link"
-  type = "int"
-  label_key = "bar_link"
-  default = 0
-  min = 0
-  max = 80
-
-[[desktop_widget]]
-id = "music"
-entry = "music.luau"
-
-  [[desktop_widget.setting]]
-  key = "width"
-  type = "int"
-  label_key = "width"
-  default = 320
-  min = 260
-  max = 600
-
-  [[desktop_widget.setting]]
-  key = "font_family"
-  type = "string"
-  label_key = "font_family"
-  default = "monospace"
-
-  [[desktop_widget.setting]]
-  key = "online_lyrics"
-  type = "bool"
-  label_key = "online_lyrics"
-  description_key = "online_lyrics_description"
-  default = true
-
-  [[desktop_widget.setting]]
-  key = "bar_link"
-  type = "int"
-  label_key = "bar_link"
-  default = 0
-  min = 0
-  max = 80
-
-[[desktop_widget]]
-id = "calendar"
-entry = "calendar.luau"
-
-  [[desktop_widget.setting]]
-  key = "font_family"
-  type = "string"
-  label_key = "font_family"
-  default = "monospace"
-
-  [[desktop_widget.setting]]
-  key = "sunday_first"
-  type = "bool"
-  label_key = "sunday_first"
-  default = true
-
-  [[desktop_widget.setting]]
-  key = "bar_link"
-  type = "int"
-  label_key = "bar_link"
-  default = 0
-  min = 0
-  max = 80
-
-[[desktop_widget]]
-id = "forecast"
-entry = "forecast.luau"
-
-  [[desktop_widget.setting]]
-  key = "font_family"
-  type = "string"
-  label_key = "font_family"
-  default = "monospace"
-
-  [[desktop_widget.setting]]
-  key = "weather_city"
-  type = "string"
-  label_key = "weather_city"
-  description_key = "weather_city_description"
-  default = ""
 
   [[desktop_widget.setting]]
   key = "bar_link"

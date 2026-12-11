@@ -1,0 +1,43 @@
+id = "ricardo/conky-music"
+name = "Conky Now Playing"
+version = "0.7.0"
+plugin_api = 51
+author = "ricardo"
+license = "GPL-3.0-or-later"
+icon = "music"
+description = "A desktop media tree with artwork, playback controls, and lyrics."
+tags = ["desktop", "music", "media"]
+dependencies = []
+
+[[desktop_widget]]
+id = "music"
+entry = "music.luau"
+
+  [[desktop_widget.setting]]
+  key = "width"
+  type = "int"
+  label_key = "width"
+  default = 320
+  min = 260
+  max = 600
+
+  [[desktop_widget.setting]]
+  key = "font_family"
+  type = "string"
+  label_key = "font_family"
+  default = "monospace"
+
+  [[desktop_widget.setting]]
+  key = "online_lyrics"
+  type = "bool"
+  label_key = "online_lyrics"
+  description_key = "online_lyrics_description"
+  default = true
+
+  [[desktop_widget.setting]]
+  key = "bar_link"
+  type = "int"
+  label_key = "bar_link"
+  default = 0
+  min = 0
+  max = 80

@@ -1,6 +1,6 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
-local online = require("./online.luau")
+local lyrics = require("./lyrics.luau")
 local tree = require("./tree.luau")
 
 local WIDTH = noctalia.getConfig("width") or 320
@@ -88,7 +88,7 @@ function update()
   local rows = {}
   if not active then
     coverPath("")
-    online.lyrics(nil, "", ONLINE_LYRICS, noctalia.nowMs())
+    lyrics.current(nil, "", ONLINE_LYRICS, noctalia.nowMs())
     table.insert(rows, label("Nothing playing", WIDTH))
     desktopWidget.render(tree.root("left", WIDTH, { tree.branch(heading, rows) }))
     return
@@ -120,7 +120,7 @@ function update()
     }),
     label(duration(player.lengthMs), 44, MUTED, nil, true),
   }))
-  local current, nextLine = online.lyrics(player, artist, ONLINE_LYRICS, noctalia.nowMs())
+  local current, nextLine = lyrics.current(player, artist, ONLINE_LYRICS, noctalia.nowMs())
   local branches = { tree.branch(heading, rows) }
   if current or nextLine then
     local lyricRows = {}

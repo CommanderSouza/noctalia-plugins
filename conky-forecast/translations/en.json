@@ -1,0 +1,6 @@
+{
+  "font_family": "Monospace font",
+  "weather_city": "Weather city",
+  "weather_city_description": "City name for Open-Meteo, optionally with a two-letter country code (Porto, PT). Leave blank to skip weather requests.",
+  "bar_link": "Bar connector length"
+}

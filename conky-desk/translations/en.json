@@ -1,12 +1,7 @@
 {
   "width": "Width",
   "font_family": "Monospace font",
-  "weather_city": "Weather city",
-  "weather_city_description": "City name for Open-Meteo, optionally with a two-letter country code (Porto, PT). Leave blank to skip weather requests.",
-  "sunday_first": "Start the week on Sunday",
   "bar_link": "Bar connector length",
-  "online_lyrics": "Look up lyrics on LRCLIB",
-  "online_lyrics_description": "Send track title, artist, and duration to LRCLIB when a local .lrc file is unavailable.",
   "show_gpu": "Monitor GPU",
   "show_gpu_description": "Sample GPU usage and temperature. Turn off to let a discrete GPU sleep."
 }
