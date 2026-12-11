@@ -188,7 +188,7 @@ local function resourceSection(stats, details, readLit, writeLit)
 
   local disks = {
     diskRow("Read", rate(details.diskRead), readLit, "tertiary"),
-    diskRow("Write", rate(details.diskWrite), writeLit, "primary"),
+    diskRow("Write", rate(details.diskWrite), writeLit, "secondary"),
   }
   local mounts = noctalia.diskMounts()
   local paths = { "/" }
