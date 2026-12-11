@@ -102,8 +102,8 @@ tags = ["desktop", "weather"]
 [[plugin]]
 id = "ricardo/conky-music"
 name = "Conky Now Playing"
-version = "0.7.0"
-updated_at = 1796952179
+version = "0.7.1"
+updated_at = 1796992985
 added_at = 1796952179
 author = "ricardo"
 license = "GPL-3.0-or-later"

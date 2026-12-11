@@ -80,19 +80,20 @@ end
 
 function update()
   local player = noctalia.mediaPlayer()
-  local active = player and player.title ~= "" and player.status ~= "Stopped"
+  local hasTrack = player ~= nil and player.title ~= "" and player.status ~= "Stopped"
+  local playing = hasTrack and player.status == "Playing"
+  desktopWidget.setVisible(playing)
+  if not hasTrack then
+    coverPath("")
+    lyrics.current(nil, "", ONLINE_LYRICS, noctalia.nowMs())
+  end
+  if not playing then return end
+
   local heading = ui.row({ gap = 6, align = "center" }, {
     glyph("music", "primary"),
     ui.label({ text = "NOW PLAYING", fontFamily = FONT, fontSize = 12, fontWeight = "bold", color = "primary", shadow = true }),
   })
   local rows = {}
-  if not active then
-    coverPath("")
-    lyrics.current(nil, "", ONLINE_LYRICS, noctalia.nowMs())
-    table.insert(rows, label("Nothing playing", WIDTH))
-    desktopWidget.render(tree.root("left", WIDTH, { tree.branch(heading, rows) }))
-    return
-  end
 
   local art = coverPath(player.artUrl or "")
   local cover = art and ui.image({ path = art, width = COVER_SIZE, height = COVER_SIZE, radius = 8, fit = "cover" })
@@ -107,7 +108,7 @@ function update()
       label(artist ~= "" and artist or player.identity, textWidth),
       ui.row({ gap = 4, align = "center" }, {
         control("player-skip-back", "previousTrack", MUTED),
-        control(player.status == "Playing" and "player-pause" or "player-play", "togglePlayback", "primary"),
+        control("player-pause", "togglePlayback", "primary"),
         control("player-skip-forward", "nextTrack", MUTED),
       }),
     }),

@@ -24,7 +24,7 @@ Displays a compact Sunday-first month grid, with an option to start on Monday. T
 
 ### Conky Now Playing
 
-Shows artwork supplied by Noctalia's active MPRIS player, including local files and HTTPS covers. Previous, play/pause, and next work from the widget. The lyrics branch appears only while a track plays and lyrics are available. For local songs it tries a sibling `.lrc` file first. The optional LRCLIB lookup sends title, artist and, when known, duration. Disable **Look up lyrics on LRCLIB** to use only local lyrics.
+Visible only while a track is playing. Shows artwork supplied by Noctalia's active MPRIS player, including local files and HTTPS covers, with previous, pause, and next controls. The lyrics branch appears when lyrics are available. For local songs it tries a sibling `.lrc` file first. The optional LRCLIB lookup sends title, artist and, when known, duration. Disable **Look up lyrics on LRCLIB** to use only local lyrics.
 
 ### Upgrade from Conky Desk 0.6
 

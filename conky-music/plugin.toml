@@ -1,6 +1,6 @@
 id = "ricardo/conky-music"
 name = "Conky Now Playing"
-version = "0.7.0"
+version = "0.7.1"
 plugin_api = 51
 author = "ricardo"
 license = "GPL-3.0-or-later"
