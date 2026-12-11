@@ -18,17 +18,18 @@ their original IDs to preserve existing settings.
 `catalog.toml` is generated from the manifests and is required by Noctalia
 when this repository is used as a Git source. After a manifest/version change,
 run `python3 .github/workflows/scripts/update-catalog.py` and include the
-updated catalog in the same commit as the plugin. Keep the source folders
-outside this repository until the Git source is published and verified.
+updated catalog in the same commit as the plugin.
 
-Once the repository is published, add it with:
+Add the Disroot source once:
 
 ```sh
 noctalia msg plugins source add my-plugins-git git https://git.disroot.org/souzaricardo/noctalia-plugins
 ```
 
-Do not remove the existing `my-plugins` path source until the Git source has
-installed and enabled the desired plugin IDs.
+After pushing changes to Disroot, run `noctalia msg plugins update my-plugins-git`
+to refresh the catalog and the enabled plugins. Local development links under
+`~/.local/share/noctalia/plugins/` override copies from the Git source; keep them
+out of that directory when using the published plugins.
 
 ## License
 
