@@ -16,7 +16,7 @@
 
 Edit your whole Umbriel configuration from a Noctalia panel without losing the comments and formatting of
 your config: every setting page, window/layer/workspace/security rules, outputs, scratchpads, input devices,
-effects, animation curves, environment variables and keybinds, plus XDG user folders and default apps.
+effects, animation curves, environment variables and keybinds, plus XDG user folders, default apps and the desktop interface and monospace fonts (gsettings, for apps that follow the desktop font).
 The same interface also runs as a standalone app: see the
 [Umbriel-Settings repository](https://github.com/0rz0rz0rz/Umbriel-Settings).
 

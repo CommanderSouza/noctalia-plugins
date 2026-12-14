@@ -15,6 +15,7 @@ local entries = require("../pages/entries.luau")
 local maps = require("../pages/maps.luau")
 local keybinds = require("../pages/keybinds.luau")
 local desktop = require("../pages/desktop.luau")
+local fonts = require("../pages/fonts.luau")
 local review = require("../pages/review.luau")
 local about = require("../pages/about.luau")
 local xkb = require("../pages/xkb.luau")
@@ -109,6 +110,7 @@ function M.create(layout, options)
     if name == "map" then return maps.render(ctx, current) end
     if name == "keybinds" or name == "keybind" or name == "actions" then return keybinds.render(ctx, current) end
     if name == "folders" or name == "apps" or name == "appPicker" then return desktop.render(ctx, current) end
+    if name == "fonts" or name == "fontPicker" then return fonts.render(ctx, current) end
     if name == "about" then return about.render(ctx, current) end
     if name == "files" then return files.render(ctx, current) end
     if name == "customized" then return home.renderCustomized(ctx) end
@@ -279,6 +281,7 @@ function M.create(layout, options)
     elseif kind == "map" then next.name = "map"
     elseif kind == "keybinds" then next.name = "keybinds"
     elseif kind == "userdirs" then next.name = "folders"
+    elseif kind == "fonts" then next.name = "fonts"
     else next.name = "apps" end
     for key, value in pairs(extra or {}) do next[key] = value end
     return next

@@ -368,6 +368,74 @@ def cmd_desktop_save(request):
     return result
 
 
+# Desktop fonts (GNOME interface schema): apps that follow the desktop font read these, e.g. Luciole and the
+# Noctalia apps; the shell's own bar and widgets use Noctalia's font setting instead.
+FONT_SCHEMA = "org.gnome.desktop.interface"
+FONT_KEYS = {"interface": "font-name", "monospace": "monospace-font-name"}
+
+
+def gsettings(*args):
+    try:
+        done = subprocess.run(["gsettings", *args], capture_output=True, text=True, timeout=5)
+    except (OSError, subprocess.SubprocessError) as error:
+        raise HelperError(f"gsettings failed: {error}") from error
+    if done.returncode != 0:
+        raise HelperError((done.stderr or "gsettings failed").strip())
+    return done.stdout.strip()
+
+
+def split_font(value):
+    """'Maple Mono NF CN 10' -> ('Maple Mono NF CN', 10.0); a value without a size keeps size None."""
+    import re
+    match = re.match(r"^(.*?)\s+(\d+(?:\.\d+)?)$", value.strip())
+    return (match.group(1), float(match.group(2))) if match else (value.strip(), None)
+
+
+def font_families():
+    try:
+        done = subprocess.run(["fc-list", "--format", "%{family[0]}\n"], capture_output=True, text=True, timeout=10)
+    except (OSError, subprocess.SubprocessError):
+        return []
+    return sorted({line.strip() for line in done.stdout.splitlines() if line.strip()}, key=str.lower)
+
+
+def cmd_fonts(request):
+    import ast
+    fonts = {}
+    for which, key in FONT_KEYS.items():
+        raw = gsettings("get", FONT_SCHEMA, key)
+        try:
+            value = ast.literal_eval(raw)  # a GVariant string: quoted like a Python literal
+        except (ValueError, SyntaxError):
+            value = raw.strip("'")
+        family, size = split_font(str(value))
+        fonts[which] = {"family": family, "size": size}
+    result = {"fonts": fonts}
+    if request.get("families"):
+        result["families"] = font_families()
+    return result
+
+
+def cmd_fonts_set(request):
+    which = request.get("which")
+    if which not in FONT_KEYS:
+        raise HelperError("Unknown font.")
+    if request.get("reset"):
+        gsettings("reset", FONT_SCHEMA, FONT_KEYS[which])
+        return cmd_fonts({})
+    family = str(request.get("family") or "").strip()
+    if not family or any(c in family for c in "\r\n"):
+        raise HelperError("Choose a font family.")
+    try:
+        size = float(request.get("size"))
+    except (TypeError, ValueError) as error:
+        raise HelperError("The size must be a number.") from error
+    if not 4 <= size <= 72:
+        raise HelperError("The size must be between 4 and 72.")
+    gsettings("set", FONT_SCHEMA, FONT_KEYS[which], f"{family} {size:g}")
+    return cmd_fonts({})
+
+
 def cmd_extension(request):
     from umbriel_core.mimeapps import extension_mime
     return {"mime": extension_mime(str(request.get("extension", "")))}
@@ -719,7 +787,7 @@ COMMANDS = {
     "set-editor": cmd_set_editor, "about": cmd_about, "palette-template": cmd_palette_template,
     "titlebar": cmd_titlebar, "titlebar-cleanup": cmd_titlebar_cleanup, "windows": cmd_windows,
     "layers": cmd_layers, "xkb": cmd_xkb, "run-action": cmd_run_action, "focused-window": cmd_focused_window,
-    "wait-live": cmd_wait_live, "wait": cmd_wait,
+    "wait-live": cmd_wait_live, "wait": cmd_wait, "fonts": cmd_fonts, "fonts-set": cmd_fonts_set,
 }
 
 # Commands that write the config, its sidecars, backups or desktop files; they run one at a time across the

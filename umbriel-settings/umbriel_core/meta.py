@@ -22,12 +22,13 @@ NOCTALIA_VERSION = "5.4.0"  # oldest Noctalia the plugin runs on; follows plugin
 PAGE_KINDS = {
     "User folders": "userdirs",
     "Default apps": "apps",
+    "Fonts": "fonts",
     "Keybinds": "keybinds",
     "Environment": "map",
     "Animation curves": "map",
 }
 PAGE_GLYPHS = {
-    "User folders": "folder", "Default apps": "apps", "General": "settings", "Appearance": "palette",
+    "User folders": "folder", "Default apps": "apps", "Fonts": "typography", "General": "settings", "Appearance": "palette",
     "Colors": "color-swatch", "Animation": "movie", "Animation curves": "vector-bezier",
     "Effects": "sparkles", "Input": "keyboard", "Layout": "layout-grid", "Workspaces": "layout-board",
     "Keybinds": "command", "Window rules": "app-window", "Layer rules": "stack-2",

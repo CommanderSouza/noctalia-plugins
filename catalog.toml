@@ -24,8 +24,8 @@ tags = ["bar", "panel", "utility", "system", "language", "hyprland", "mangowc", 
 [[plugin]]
 id = "ricardo/umbriel-settings"
 name = "Umbriel Settings (fork)"
-version = "0.2.1"
-updated_at = 1795462859
+version = "0.3.0"
+updated_at = 1797270063
 added_at = 1795462859
 author = "0rz0rz0rz"
 license = "GPL-3.0-or-later"
