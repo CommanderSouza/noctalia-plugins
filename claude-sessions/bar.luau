@@ -14,8 +14,8 @@ local VERTICAL = barWidget.isVertical()
 
 -- ── Animated icon (fork change, after lowcache/claude-companion's bar pulse) ─────────────────────
 -- The icon follows the most urgent session and its colour breathes: a raised-cosine brightness glow
--- whose tempo grows with urgency, snapped to a bright flash on every state change. The bar ignores
--- 8-digit alpha, so the glow scales a 6-digit #RRGGBB accent toward black instead.
+-- whose tempo grows with urgency, snapped to a bright flash on every state change. The glow is
+-- the theme role's opacity, so it follows theme changes on its own.
 local VISUAL = {
   none    = { glyph = "brain",        color = "on_surface_variant" },
   idle    = { glyph = "robot",        color = "secondary", period = 8.0 },
@@ -25,29 +25,19 @@ local VISUAL = {
   waiting = { glyph = "bell-ringing", color = "error",     period = 3.0 },
 }
 local TICK_MS, IDLE_TICK_MS = 60, 1000 -- ~16 fps while breathing; a slow tick otherwise
-local BMIN, BMAX = 0.45, 1.0
+local BMIN, BMAX = 0.25, 1.0
 local SPEED = 3.0 -- breath speed multiplier, the breath_speed Ricardo used in claude-companion
 local DONE_MS = 60000 -- how long the "finished" bell stays after a turn ends
-local accents = {}
-local iconState, phase, ticks = "none", 0, 0
+local iconState, phase = "none", 0
 local lastStatus, doneAt = {}, 0
 local rest, restVertical = {}, false
 
-local function resolveAccents()
-  for name in VISUAL do
-    local role = VISUAL[name].color
-    local c = noctalia.getColor(role)
-    accents[role] = type(c) == "string" and c:match("^#(%x%x%x%x%x%x)") or accents[role]
-  end
-end
-
 local function glowColor(v)
-  local rgb = accents[v.color]
-  if not v.period or not rgb then return v.color end
+  if not v.period then return v.color end
   local t = phase % v.period
   local b = BMIN + (BMAX - BMIN) * (0.5 - 0.5 * math.cos(t / v.period * 2 * math.pi))
-  local function ch(i) return math.clamp(math.floor((tonumber(rgb:sub(i, i + 1), 16) or 0) * b + 0.5), 0, 255) end
-  return string.format("#%02X%02X%02X", ch(1), ch(3), ch(5))
+  -- Theme role with an alpha suffix, the colour form this plugin's dots use; raw #RRGGBB was ignored.
+  return string.format("%s/%.2f", v.color, b)
 end
 
 local function paint()
@@ -240,8 +230,6 @@ noctalia.state.watch("elsewhere", function(v) elsewhere = v or {}; render() end)
 function update()
   local v = VISUAL[iconState]
   noctalia.setUpdateInterval(v.period and TICK_MS or IDLE_TICK_MS) -- re-armed every tick, as in claude-companion
-  ticks += 1
-  if ticks % 128 == 1 then resolveAccents() end -- follow theme changes
   if iconState == "done" and noctalia.nowMs() - doneAt >= DONE_MS then return render() end
   if v.period then
     phase += TICK_MS / 1000 * SPEED
@@ -252,6 +240,5 @@ end
 function onClick() noctalia.togglePanel("lfdominguez/claude-sessions:panel") end
 -- `noctalia msg plugin lfdominguez/claude-sessions:bar focused click` toggles the panel (e.g. from a keybind)
 function onIpc(ev) if ev == "click" then onClick() end end
-resolveAccents()
 noctalia.setUpdateInterval(IDLE_TICK_MS)
 render()
