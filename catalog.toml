@@ -50,8 +50,8 @@ tags = ["bar", "panel", "service", "system", "utility"]
 [[plugin]]
 id = "lfdominguez/claude-sessions"
 name = "Claude Sessions (fork)"
-version = "1.7.2"
-updated_at = 1796737801
+version = "1.7.3"
+updated_at = 1797268074
 added_at = 1796737801
 author = "lfdominguez"
 license = "GPL-3.0-or-later"
