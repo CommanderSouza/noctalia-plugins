@@ -4,6 +4,12 @@
 -- The panel never talks to virsh itself. It pushes { action, name } onto the
 -- "vm_action" state channel; the service performs the command and re-publishes.
 
+-- Fork change: corners follow Noctalia's shell.corner_radius_scale (0 = square, like the shell).
+local function R(radius)
+	local scale = tonumber(noctalia.getSetting("shell.corner_radius_scale")) or 1
+	return math.floor(radius * scale + 0.5)
+end
+
 local SNAPSHOT_DEFAULTS = {
 	vms = {},
 	running = 0,
@@ -190,9 +196,7 @@ local function vmCard(vm)
 		key = vm.name,
 		gap = 8,
 		padding = 10,
-		radius = 8,
-		border = "outline_variant",
-		borderWidth = 1,
+		radius = R(8),
 		fill = "surface_container/0.25",
 	}, {
 		ui.row({ align = "center", gap = 8 }, {
@@ -216,7 +220,7 @@ local function render()
 
 	-- Error banner
 	if snapshot.error ~= nil then
-		table.insert(children, ui.column({ gap = 4, padding = 8, radius = 8, fill = "error/0.10" }, {
+		table.insert(children, ui.column({ gap = 4, padding = 8, radius = R(8), fill = "error/0.10" }, {
 			ui.label({ text = noctalia.tr("panel.error"), fontSize = 12, fontWeight = "bold", color = "error" }),
 			ui.label({ text = snapshot.error, fontSize = 11, color = "on_surface_variant", maxLines = 3 }),
 		}))

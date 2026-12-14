@@ -1,4 +1,10 @@
 --!nonstrict
+-- Fork change: corners follow Noctalia's shell.corner_radius_scale (0 = square, like the shell).
+local function R(radius)
+  local scale = tonumber(noctalia.getSetting("shell.corner_radius_scale")) or 1
+  return math.floor(radius * scale + 0.5)
+end
+
 local shared = require("./shared.luau")
 local CTX = tonumber(noctalia.getConfig("context_window")) or 1000000
 
@@ -52,7 +58,7 @@ local function chip(glyph, text, extra)
     ui.label({ text = text, fontSize = 10, color = "on_surface_variant" }),
   }
   if extra then kids[#kids + 1] = extra end
-  return ui.row({ gap = 4, align = "center", paddingH = 6, paddingV = 2, radius = 6, fill = "on_surface/0.06" }, kids)
+  return ui.row({ gap = 4, align = "center", paddingH = 6, paddingV = 2, radius = R(6), fill = "on_surface/0.06" }, kids)
 end
 
 local function action(glyph, tooltip, fn, variant)
@@ -149,7 +155,7 @@ local function cardShell(key, status, main, onActivate)
   local active = isActive(key)
   local kids = { ui.row({ gap = 12, align = "start" }, main) }
   return ui.column({
-    key = key, gap = 4, padding = 10, radius = 10,
+    key = key, gap = 4, padding = 10, radius = R(10),
     opacity = status == "idle" and not active and 0.7 or 1,
     fill = active and "on_surface/0.10" or "on_surface/0.04",
     border = status == "waiting" and "error/0.5" or (selected == key and "primary/0.6" or nil),
@@ -160,7 +166,7 @@ local function cardShell(key, status, main, onActivate)
 end
 
 local function badge(glyph, color)
-  return ui.column({ width = 34, height = 34, radius = 9, fill = color .. "/0.15", align = "center", justify = "center" }, {
+  return ui.column({ width = 34, height = 34, radius = R(9), fill = color .. "/0.15", align = "center", justify = "center" }, {
     ui.glyph({ name = glyph, size = 18, color = color }),
   })
 end
@@ -349,7 +355,7 @@ local function picker()
   for i, d in ipairs(dirs) do
     if i > 10 then break end
     rows[#rows + 1] = ui.row({
-      key = "dir:" .. d, gap = 8, align = "center", paddingH = 8, paddingV = 6, radius = 8,
+      key = "dir:" .. d, gap = 8, align = "center", paddingH = 8, paddingV = 6, radius = R(8),
       fill = hovered("dir:" .. d) and "on_surface/0.10" or "on_surface/0.04",
       onHover = hoverHandler("dir:" .. d),
       onClick = function() shared.launch(d, shared.claudeArgv(multi() and pickAccount or nil)); panel.close() end,
@@ -358,7 +364,7 @@ local function picker()
       ui.label({ text = shared.projectPath(d), fontSize = 12, color = "on_surface", maxLines = 1, flexGrow = 1 }),
     })
   end
-  return ui.column({ gap = 4, padding = 10, radius = 10, fill = "primary/0.06", border = "primary/0.3", borderWidth = 1 }, rows)
+  return ui.column({ gap = 4, padding = 10, radius = R(10), fill = "primary/0.06", border = "primary/0.3", borderWidth = 1 }, rows)
 end
 
 -- ── Layout ──────────────────────────────────────────────────────────────────
@@ -396,14 +402,14 @@ local function limitsStrip(limits)
   if age > 15 * 60000 then
     strip[#strip + 1] = iconLine("clock", `limits updated {shared.dur(age / 1000)} ago (refresh when a session redraws its status line)`)
   end
-  return ui.column({ gap = 6, padding = 10, radius = 10, fill = "on_surface/0.04" }, strip)
+  return ui.column({ gap = 6, padding = 10, radius = R(10), fill = "on_surface/0.04" }, strip)
 end
 
 local function countPills(by)
   local pills = {}
   for _, g in ipairs(GROUPS) do
     if #by[g.status] > 0 then
-      pills[#pills + 1] = ui.row({ gap = 4, align = "center", paddingH = 8, paddingV = 3, radius = 10, fill = g.color .. "/0.15" }, {
+      pills[#pills + 1] = ui.row({ gap = 4, align = "center", paddingH = 8, paddingV = 3, radius = R(10), fill = g.color .. "/0.15" }, {
         ui.glyph({ name = g.glyph, size = 12, color = g.color }),
         ui.label({ text = tostring(#by[g.status]), fontSize = 11, fontWeight = "bold", color = g.color }),
       })
@@ -416,7 +422,7 @@ local function accountHeader(a, by)
   local folded = collapsed[a.dir]
   local kids = {
     ui.glyph({ name = folded and "chevron-right" or "chevron-down", size = 14, color = "on_surface_variant" }),
-    ui.row({ width = 26, height = 26, radius = 13, fill = "secondary/0.18", align = "center", justify = "center" }, {
+    ui.row({ width = 26, height = 26, radius = R(13), fill = "secondary/0.18", align = "center", justify = "center" }, {
       ui.glyph({ name = "user-circle", size = 16, color = "secondary" }),
     }),
     ui.column({ gap = 0, flexGrow = 1 }, {
@@ -430,7 +436,7 @@ local function accountHeader(a, by)
 end
 
 local function countPill(g, n)
-  return ui.row({ gap = 4, align = "center", paddingH = 8, paddingV = 3, radius = 10, fill = g.color .. "/0.15" }, {
+  return ui.row({ gap = 4, align = "center", paddingH = 8, paddingV = 3, radius = R(10), fill = g.color .. "/0.15" }, {
     ui.glyph({ name = g.glyph, size = 12, color = g.color }),
     ui.label({ text = tostring(n), fontSize = 11, fontWeight = "bold", color = g.color }),
   })
@@ -442,7 +448,7 @@ function render()
   for _, s in ipairs(sessions) do total += (s.d and s.d.cost or 0) end
 
   local header = {
-    ui.row({ width = 28, height = 28, radius = 8, fill = "primary/0.15", align = "center", justify = "center" }, {
+    ui.row({ width = 28, height = 28, radius = R(8), fill = "primary/0.15", align = "center", justify = "center" }, {
       ui.glyph({ name = "brain", size = 16, color = "primary" }),
     }),
     ui.column({ gap = 0 }, {
