@@ -63,8 +63,8 @@ tags = ["bar", "panel", "launcher", "service", "ai", "development", "productivit
 [[plugin]]
 id = "ricardo/conky-desk"
 name = "Conky System"
-version = "0.7.1"
-updated_at = 1796991560
+version = "0.7.2"
+updated_at = 1797248549
 added_at = 1796912173
 author = "ricardo"
 license = "GPL-3.0-or-later"
@@ -102,8 +102,8 @@ tags = ["desktop", "weather"]
 [[plugin]]
 id = "ricardo/conky-music"
 name = "Conky Now Playing"
-version = "0.7.1"
-updated_at = 1796992985
+version = "0.7.2"
+updated_at = 1797248549
 added_at = 1796952179
 author = "ricardo"
 license = "GPL-3.0-or-later"

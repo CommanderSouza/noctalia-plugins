@@ -49,7 +49,7 @@ local function startLyrics(player, artist, key, allowOnline, now)
     end)
   end
 
-  local file = player.url:match("^file://(/.+)$")
+  local file = (player.url or ""):match("^file://(/.+)$")
   local sidecar = file and file:gsub("%%(%x%x)", function(byte) return string.char(tonumber(byte, 16)) end)
     :match("^(.*)%.[^/.]+$")
   if sidecar and noctalia.readFileAsync(sidecar .. ".lrc", function(text)
@@ -63,7 +63,7 @@ function source.current(player, artist, allowOnline, now)
     lyrics = { key = "", nextAt = 0 }
     return nil
   end
-  local key = table.concat({ player.busName, player.trackId, player.title, artist, player.url }, "\n")
+  local key = table.concat({ player.busName or "", player.trackId or "", player.title or "", artist or "", player.url or "" }, "\n")
   if lyrics.key ~= key then lyrics = { key = key, nextAt = 0 } end
   if player.status ~= "Playing" then return nil end
   if now >= lyrics.nextAt then startLyrics(player, artist, key, allowOnline, now) end
