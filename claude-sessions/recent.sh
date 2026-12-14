@@ -28,7 +28,9 @@ while read -r t f; do
   [ -n "$owner" ] && cfg=$owner
   cwd=$(grep -m1 -o '"cwd":"[^"]*"' "$f" | cut -d'"' -f4)
   [ -n "$cwd" ] || continue
-  title=$(grep -F '"type":"ai-title"' "$f" | tail -n 1 | jq -r '.aiTitle // empty')
+  # Fork change: the name set with /rename wins over the AI-generated title.
+  title=$(grep -F '"type":"custom-title"' "$f" | tail -n 1 | jq -r '.customTitle // empty')
+  [ -n "$title" ] || title=$(grep -F '"type":"ai-title"' "$f" | tail -n 1 | jq -r '.aiTitle // empty')
   prompt=$(grep -F "\"sessionId\":\"$sid\"" "$cfg/history.jsonl" 2>/dev/null | tail -n 1 | jq -r '.display // empty')
   [ -n "$title$prompt" ] || continue
   jq -nc --arg a "$cfg" --arg s "$sid" --arg c "$cwd" --arg t "$title" --arg p "$prompt" --argjson m "${t%.*}" \

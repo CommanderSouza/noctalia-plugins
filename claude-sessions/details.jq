@@ -6,7 +6,7 @@ def oneline: gsub("\\s+"; " ") | .[0:120];
 | (lastof(.type == "assistant" and any(blocks[]; .name == "TodoWrite")) | blocks | map(select(.name == "TodoWrite")) | last | .input.todos) as $todos
 | (lastof(.type == "system" and .subtype == "turn_duration")) as $turn
 | {
-    title: (lastof(.type == "ai-title") | .aiTitle),
+    title: ((lastof(.type == "custom-title") | .customTitle) // (lastof(.type == "ai-title") | .aiTitle)), # fork: /rename name first
     mode: (lastof(.type == "permission-mode") | .permissionMode),
     branch: (lastof(.gitBranch != null) | .gitBranch),
     model: ($a.message.model // null | if . then sub("^claude-"; "") else . end),

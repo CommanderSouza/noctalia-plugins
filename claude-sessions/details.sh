@@ -9,5 +9,5 @@ pricing="$cfg/pricing-cache.json"; [ -f "$pricing" ] || pricing="$HOME/.claude/p
 prompt=$(grep -F "\"sessionId\":\"$2\"" "$cfg/history.jsonl" 2>/dev/null | tail -n 1 | jq -r '.display // empty')
 cost=$(cat "$1" "${1%.jsonl}"/subagents/*.jsonl 2>/dev/null | grep -F '"usage"' \
   | jq -sc --slurpfile p "$pricing" -f "$dir/cost.jq" 2>/dev/null)
-{ grep -h -e '"type":"ai-title"' -e '"type":"permission-mode"' -e '"name":"TodoWrite"' "$1"; tail -c 300000 "$1" | tail -n +2; } \
+{ grep -h -e '"type":"custom-title"' -e '"type":"ai-title"' -e '"type":"permission-mode"' -e '"name":"TodoWrite"' "$1"; tail -c 300000 "$1" | tail -n +2; } \
   | jq -sc --arg prompt "$prompt" --argjson cost "${cost:-null}" -f "$dir/details.jq"
