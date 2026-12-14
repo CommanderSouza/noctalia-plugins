@@ -1,6 +1,6 @@
 id           = "ricardo/vm-manager"
 name         = "VM Manager (fork)"
-version      = "0.2.0"
+version      = "0.2.1"
 plugin_api   = 43
 author       = "tiobaka"
 license      = "GPL-3.0-or-later"
