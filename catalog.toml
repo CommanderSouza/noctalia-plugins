@@ -111,3 +111,16 @@ icon = "music"
 description = "A desktop media tree with artwork, playback controls, and lyrics."
 plugin_api = 51
 tags = ["desktop", "music", "media"]
+
+[[plugin]]
+id = "rylos/syncthing"
+name = "Syncthing (fork)"
+version = "2.2.0"
+updated_at = 1797267977
+added_at = 1797267977
+author = "Marco Ziliani"
+license = "GPL-3.0-or-later"
+icon = "cloud-network"
+description = "Syncthing status and control: bar widget, detail panel with per-folder pause/rescan, and a global pause shortcut."
+plugin_api = 43
+tags = ["bar", "panel", "service", "network", "utility", "indicator"]

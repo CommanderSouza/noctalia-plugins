@@ -10,6 +10,7 @@ their original IDs to preserve existing settings.
 | `umbriel-settings/` | `ricardo/umbriel-settings` |
 | `vm-manager/` | `ricardo/vm-manager` |
 | `claude-sessions/` | `lfdominguez/claude-sessions` |
+| `syncthing/` | `rylos/syncthing` |
 | [Conky System](conky-desk/#conky-system) | `ricardo/conky-desk` |
 | [Conky Forecast](conky-desk/#conky-forecast) | `ricardo/conky-forecast` |
 | [Conky Calendar](conky-desk/#conky-calendar) | `ricardo/conky-calendar` |
@@ -43,5 +44,6 @@ Thanks to these open source projects:
 - [Umbriel Settings](https://github.com/0rz0rz0rz/Umbriel-Settings) by 0rz0rz0rz (MIT): base of `umbriel-settings/`.
 - VM Manager by tiobaka (MIT): base of `vm-manager/`.
 - [Claude Sessions](https://noctalia.dev/plugins/community/claude-sessions) by lfdominguez (MIT): base of `claude-sessions/`. The fork opens sessions in their own kitty window with the `claude-code` app ID instead of a tab in an existing kitty, shows the names set with `/rename` before the AI titles, and animates the bar icon after [Claude Companion](https://noctalia.dev/plugins/community/claude-companion) by lowcache (MIT).
+- [Syncthing](https://noctalia.dev/plugins/community/syncthing) by Marco Ziliani (MIT), a port of the v4 syncthing-status plugin by Pir0c0pter0: base of `syncthing/`. The fork keeps the badge below the logo on a vertical bar, follows the shell's corner rounding and drops the outlined button.
 - [Noctalia community plugins](https://github.com/noctalia-dev/community-plugins): the repository layout and catalog script this source follows.
 - [Conky](https://github.com/brndnmtthws/conky) (GPL-3.0 and BSD-3-Clause components): design inspiration for [Conky Desk](conky-desk/).
