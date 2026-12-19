@@ -16,7 +16,7 @@ local gpuRequested = false
 local nextSample = 0
 local cpuHistory, gpuHistory = {}, {}
 local liveStats, liveCores, details = {}, {}, nil
-local lastRead, lastWrite
+local lastLights = ""
 
 local function textLabel(text, width, color, size, weight)
   return ui.label({
@@ -163,14 +163,18 @@ local function systemSection(stats, cores, details)
   return section("SYSTEM", "device-desktop", rows)
 end
 
-local function diskRow(caption, value, lit, color)
-  local fieldWidth = 44
+-- A row with an activity light; without a color the light is an empty spacer.
+local function lightRow(caption, value, lit, color, width, fieldWidth)
   local markerColor = color and (lit and color or "outline_variant")
-  return packed(INNER, {
-    label("[" .. value .. "]", INNER - fieldWidth - 19, "on_surface", "right"),
+  return packed(width, {
+    label("[" .. value .. "]", width - fieldWidth - 19, "on_surface", "right"),
     ui.box({ width = 5, height = 5, radius = 0, fill = markerColor }),
     tree.field(textLabel(caption, fieldWidth - 4, lit and color or MUTED), fieldWidth),
   })
+end
+
+local function diskRow(caption, value, lit, color)
+  return lightRow(caption, value, lit, color, INNER, 44)
 end
 
 local function resourceSection(stats, details, readLit, writeLit)
@@ -209,13 +213,13 @@ local function resourceSection(stats, details, readLit, writeLit)
   })
 end
 
-local function networkSection(stats, details)
+local function networkSection(stats, details, upLit, downLit)
   local net = stats.net or {}
   local traffic = details.interface and net.interfaces and net.interfaces[details.interface] or net
   return section("NETWORK", "network", {
-    dataRow(details.interface or "Interface", details.address or "—", WIDTH, NETWORK_FIELD),
-    dataRow("↑ Up", rate(traffic.txBytesPerSec), WIDTH, NETWORK_FIELD),
-    dataRow("↓ Down", rate(traffic.rxBytesPerSec), WIDTH, NETWORK_FIELD),
+    lightRow(details.interface or "Interface", details.address or "—", false, nil, WIDTH, NETWORK_FIELD),
+    lightRow("↑ Up", rate(traffic.txBytesPerSec), upLit, "secondary", WIDTH, NETWORK_FIELD),
+    lightRow("↓ Down", rate(traffic.rxBytesPerSec), downLit, "tertiary", WIDTH, NETWORK_FIELD),
   })
 end
 
@@ -233,10 +237,14 @@ function update()
   end
   system.sampleDisk(now)
   if not details then return end
+  system.sampleTraffic(now, details.interface)
   local readLit = now < (details.readUntil or 0)
   local writeLit = now < (details.writeUntil or 0)
-  if not sampled and readLit == lastRead and writeLit == lastWrite then return end
-  lastRead, lastWrite = readLit, writeLit
+  local upLit = now < (details.txUntil or 0)
+  local downLit = now < (details.rxUntil or 0)
+  local lights = tostring(readLit) .. tostring(writeLit) .. tostring(upLit) .. tostring(downLit)
+  if not sampled and lights == lastLights then return end
+  lastLights = lights
 
   local distro = details.arch and label("", nil, "primary", nil, 35)
     or label(details.os or "Linux", nil, "primary", nil, 21)
@@ -251,7 +259,7 @@ function update()
     }),
     systemSection(liveStats, liveCores, details),
     resourceSection(liveStats, details, readLit, writeLit),
-    networkSection(liveStats, details),
+    networkSection(liveStats, details, upLit, downLit),
   }, distro, { indent = 22, sectionGap = 20 }))
 end
 

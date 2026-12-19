@@ -10,7 +10,7 @@ Enable the plugins you want from your Noctalia plugin source, then add them by n
 
 ### Conky System
 
-The hostname branch shows the kernel release from `uname`, architecture, uptime, and battery. CPU/GPU histories and filesystem and RAM meters sit beneath their readings. The core grid shows up to sixteen logical CPU percentages, and the process lists align names and values in columns. Read and write squares blink independently beside the disk I/O rates. Process CPU percentages are lifetime averages reported by `ps`.
+The hostname branch shows the kernel release from `uname`, architecture, uptime, and battery. CPU/GPU histories and filesystem and RAM meters sit beneath their readings. The core grid shows up to sixteen logical CPU percentages, and the process lists align names and values in columns. Read and write squares blink independently beside the disk I/O rates, and up and down squares beside the network rates. Process CPU percentages are lifetime averages reported by `ps`.
 
 Conky System uses Noctalia's shared monitor, Linux `/proc` and `/sys`, and the standard `ps` and `ip` tools. Missing sensors or unavailable metrics are shown without requiring extra packages. Turn off **Monitor GPU** to avoid requesting discrete-GPU samples for this widget.
 

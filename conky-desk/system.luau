@@ -14,6 +14,8 @@ local identityRequested = false
 local previousDisk
 local rateBase
 local diskPending = false
+local previousNet
+local netPending = false
 
 local function sampleProcesses()
   if detailsPending then return end
@@ -104,6 +106,33 @@ function system.sampleDisk(now)
       end
     end
     previousDisk = current
+  end)
+end
+
+function system.sampleTraffic(now, interface)
+  if netPending or not interface then return end
+  netPending = noctalia.readFileAsync("/proc/net/dev", function(text)
+    netPending = false
+    local rx, tx
+    for line in (text or ""):gmatch("[^\n]+") do
+      local name, counters = line:match("^%s*([^%s:]+):(.*)$")
+      if name == interface then
+        -- Received bytes are the first counter, transmitted bytes the ninth.
+        local fields = {}
+        for value in counters:gmatch("%d+") do table.insert(fields, tonumber(value)) end
+        rx, tx = fields[1], fields[9]
+        break
+      end
+    end
+    if not rx or not tx then
+      previousNet = nil
+      return
+    end
+    if previousNet and previousNet.interface == interface then
+      if rx > previousNet.rx then details.rxUntil = now + LIGHT_MS end
+      if tx > previousNet.tx then details.txUntil = now + LIGHT_MS end
+    end
+    previousNet = { interface = interface, rx = rx, tx = tx }
   end)
 end
 

@@ -1,6 +1,6 @@
 id = "ricardo/conky-desk"
 name = "Conky System"
-version = "0.7.3"
+version = "0.8.0"
 plugin_api = 51
 author = "ricardo"
 license = "GPL-3.0-or-later"
