@@ -255,4 +255,4 @@ function update()
   }, distro, { indent = 22, sectionGap = 20 }))
 end
 
-noctalia.setUpdateInterval(500)
+noctalia.setUpdateInterval(system.UPDATE_MS)

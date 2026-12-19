@@ -1,6 +1,11 @@
 -- SPDX-License-Identifier: GPL-3.0-or-later
 
 local system = {}
+-- How often desktop.luau runs update().
+system.UPDATE_MS = 500
+-- A read callback lands after the update that queued it, so a light first shows one
+-- update later. Keep it on past that update, but not past the one after.
+local LIGHT_MS = system.UPDATE_MS * 3 // 2
 local details = { cpuTop = {}, ramTop = {}, temperatures = {}, fans = {} }
 local nextDetails = 0
 local nextSensors = 0
@@ -89,8 +94,8 @@ function system.sampleDisk(now)
       rateBase = current
       details.diskRead, details.diskWrite = nil, nil
     else
-      if reads > previousDisk.reads then details.readUntil = now + 350 end
-      if writes > previousDisk.writes then details.writeUntil = now + 350 end
+      if reads > previousDisk.reads then details.readUntil = now + LIGHT_MS end
+      if writes > previousDisk.writes then details.writeUntil = now + LIGHT_MS end
       if now - rateBase.time >= 1000 then
         local factor = 512000 / (now - rateBase.time)
         details.diskRead = (reads - rateBase.reads) * factor
