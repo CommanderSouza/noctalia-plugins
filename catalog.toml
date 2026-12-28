@@ -124,3 +124,16 @@ icon = "cloud-network"
 description = "Syncthing status and control: bar widget, detail panel with per-folder pause/rescan, and a global pause shortcut."
 plugin_api = 43
 tags = ["bar", "panel", "service", "network", "utility", "indicator"]
+
+[[plugin]]
+id = "ricardo/chouette"
+name = "Chouette"
+version = "0.2.0"
+updated_at = 1798455379
+added_at = 1798455379
+author = "ricardo"
+license = "GPL-3.0-or-later"
+icon = "feather"
+description = "A small pixel owl who acts out what Claude Code is doing, and your desktop while it is quiet."
+plugin_api = 51
+tags = ["bar", "desktop", "service", "animation", "ai", "development", "fun"]

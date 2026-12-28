@@ -1,0 +1,157 @@
+id = "ricardo/chouette"
+name = "Chouette"
+version = "0.2.0"
+plugin_api = 51
+author = "ricardo"
+license = "GPL-3.0-or-later"
+icon = "feather"
+description = "A small pixel owl who acts out what Claude Code is doing, and your desktop while it is quiet."
+tags = ["bar", "desktop", "service", "animation", "ai", "development", "fun"]
+dependencies = ["python3", "busctl"]
+
+[[setting]]
+key = "sleep_minutes"
+type = "int"
+label_key = "settings.sleep_minutes.label"
+description_key = "settings.sleep_minutes.description"
+default = 5
+min = 0
+max = 120
+
+[[setting]]
+key = "max_owlets"
+type = "int"
+label_key = "settings.max_owlets.label"
+description_key = "settings.max_owlets.description"
+default = 5
+min = 0
+max = 5
+
+[[setting]]
+key = "idles"
+type = "bool"
+label_key = "settings.idles.label"
+description_key = "settings.idles.description"
+default = true
+
+[[setting]]
+key = "motion"
+type = "select"
+label_key = "settings.motion.label"
+description_key = "settings.motion.description"
+default = "auto"
+options = [
+  { value = "auto", label_key = "settings.motion.auto" },
+  { value = "always", label_key = "settings.motion.always" },
+  { value = "still", label_key = "settings.motion.still" },
+]
+
+[[setting]]
+key = "desktop"
+type = "bool"
+label_key = "settings.desktop.label"
+description_key = "settings.desktop.description"
+default = true
+
+[[setting]]
+key = "desktop_music"
+type = "bool"
+label_key = "settings.desktop_music.label"
+description_key = "settings.desktop_music.description"
+default = true
+visible_when = { key = "desktop", values = ["true"] }
+
+[[setting]]
+key = "desktop_notices"
+type = "bool"
+label_key = "settings.desktop_notices.label"
+description_key = "settings.desktop_notices.description"
+default = true
+visible_when = { key = "desktop", values = ["true"] }
+
+[[setting]]
+key = "desktop_battery"
+type = "bool"
+label_key = "settings.desktop_battery.label"
+description_key = "settings.desktop_battery.description"
+default = true
+visible_when = { key = "desktop", values = ["true"] }
+
+[[setting]]
+key = "desktop_load"
+type = "bool"
+label_key = "settings.desktop_load.label"
+description_key = "settings.desktop_load.description"
+default = true
+visible_when = { key = "desktop", values = ["true"] }
+
+[[setting]]
+key = "config_dirs"
+type = "string_list"
+label_key = "settings.config_dirs.label"
+description_key = "settings.config_dirs.description"
+default = []
+advanced = true
+
+[[service]]
+id = "watcher"
+entry = "service.luau"
+
+[[widget]]
+id = "bar"
+entry = "bar.luau"
+
+  [[widget.setting]]
+  key = "pixel_size"
+  type = "int"
+  label_key = "settings.pixel_size.label"
+  description_key = "settings.pixel_size.description_bar"
+  default = 2
+  min = 1
+  max = 4
+
+  [[widget.setting]]
+  key = "scene"
+  type = "select"
+  label_key = "settings.scene.label"
+  description_key = "settings.scene.description"
+  default = "full"
+  options = [
+    { value = "full", label_key = "settings.scene.full" },
+    { value = "owl", label_key = "settings.scene.owl" },
+  ]
+
+  [[widget.setting]]
+  key = "hide_without_session"
+  type = "bool"
+  label_key = "settings.hide_without_session.label"
+  description_key = "settings.hide_without_session.description"
+  default = false
+
+  [[widget.setting]]
+  key = "right_click_panel"
+  type = "string"
+  label_key = "settings.right_click_panel.label"
+  description_key = "settings.right_click_panel.description"
+  default = "lfdominguez/claude-sessions:panel"
+  advanced = true
+
+[[desktop_widget]]
+id = "desktop"
+entry = "desktop.luau"
+
+  [[desktop_widget.setting]]
+  key = "pixel_size"
+  type = "int"
+  label_key = "settings.pixel_size.label"
+  description_key = "settings.pixel_size.description_desktop"
+  default = 6
+  min = 2
+  max = 16
+
+  [[desktop_widget.setting]]
+  key = "caption"
+  type = "bool"
+  label_key = "settings.caption.label"
+  description_key = "settings.caption.description"
+  default = true
