@@ -1,6 +1,6 @@
 # Conky Desk
 
-A family of four desktop widgets for Noctalia. Branching lines, monospaced labels, and Noctalia's palette and glyphs give them a Conky-style layout.
+A family of five desktop widgets for Noctalia. Branching lines, monospaced labels, and Noctalia's palette and glyphs give them a Conky-style layout.
 
 ![Conky Desk with demo telemetry, forecast, album art, lyrics, and calendar](docs/screenshot.png)
 
@@ -25,6 +25,10 @@ Displays a compact Sunday-first month grid, with an option to start on Monday. T
 ### Conky Now Playing
 
 Visible only while a track is playing. Shows artwork supplied by Noctalia's active MPRIS player, including local files and HTTPS covers, with previous, pause, and next controls. The lyrics branch appears when lyrics are available. For local songs it tries a sibling `.lrc` file first. The optional LRCLIB lookup sends title, artist and, when known, duration. Disable **Look up lyrics on LRCLIB** to use only local lyrics.
+
+### Conky Normandy
+
+How normandy, the NixOS homelab, is doing: its services, load, storage, backup and a change on trial. It comes with a small ship for the bar too, and has [a page of its own](../conky-normandy/README.md).
 
 ### Upgrade from Conky Desk 0.6
 

@@ -1,0 +1,19 @@
+{
+  "address": "Status address",
+  "address_description": "Where normandy answers how it is doing. Has to be https, except on this computer.",
+  "token_file": "Token file",
+  "token_file_description": "A file with the token that `normandy widget add desktop` printed. Keep it out of your dotfiles.",
+  "command": "Command on click",
+  "command_description": "Runs in your terminal. By default it opens normandy's manager over SSH.",
+  "interval": "Seconds between looks",
+  "interval_description": "While you are away from the keyboard it looks once a minute at most.",
+  "side": "Side",
+  "side_description": "The side of the screen the tree grows from.",
+  "side_left": "Left",
+  "side_right": "Right",
+  "width": "Width",
+  "font_family": "Monospace font",
+  "bar_link": "Bar connector length",
+  "show_text": "Text beside the ship",
+  "show_text_description": "The time left of a trial, or how many services run when one is down. Nothing while all is well."
+}

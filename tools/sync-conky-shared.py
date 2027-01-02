@@ -7,7 +7,7 @@ from pathlib import Path
 
 ROOT = Path(__file__).resolve().parent.parent
 SHARED = {
-    "conky-desk/tree.luau": ("conky-calendar", "conky-forecast", "conky-music"),
+    "conky-desk/tree.luau": ("conky-calendar", "conky-forecast", "conky-music", "conky-normandy"),
     "conky-forecast/http.luau": ("conky-music",),
 }
 

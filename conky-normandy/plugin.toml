@@ -1,0 +1,93 @@
+id = "ricardo/conky-normandy"
+name = "Conky Normandy"
+version = "0.1.0"
+plugin_api = 51
+author = "ricardo"
+license = "GPL-3.0-or-later"
+icon = "server-2"
+description = "How normandy, the NixOS homelab, is doing: a branching desktop readout and a small ship for the bar."
+tags = ["desktop", "bar", "service", "system", "network"]
+dependencies = ["ssh"]
+
+[[setting]]
+key = "address"
+type = "string"
+label_key = "address"
+description_key = "address_description"
+default = "https://panel.normandy.internal/api/widget"
+
+[[setting]]
+key = "token_file"
+type = "file"
+label_key = "token_file"
+description_key = "token_file_description"
+default = "~/.local/state/normandy/widget-token"
+
+[[setting]]
+key = "command"
+type = "string"
+label_key = "command"
+description_key = "command_description"
+default = "ssh -t panel.normandy.internal normandy"
+
+[[setting]]
+key = "interval"
+type = "int"
+label_key = "interval"
+description_key = "interval_description"
+default = 10
+min = 5
+max = 300
+advanced = true
+
+[[service]]
+id = "poller"
+entry = "service.luau"
+
+[[desktop_widget]]
+id = "desktop"
+entry = "desktop.luau"
+
+  [[desktop_widget.setting]]
+  key = "side"
+  type = "select"
+  label_key = "side"
+  description_key = "side_description"
+  default = "left"
+  options = [
+    { value = "left", label_key = "side_left" },
+    { value = "right", label_key = "side_right" },
+  ]
+
+  [[desktop_widget.setting]]
+  key = "width"
+  type = "int"
+  label_key = "width"
+  default = 300
+  min = 260
+  max = 600
+
+  [[desktop_widget.setting]]
+  key = "font_family"
+  type = "string"
+  label_key = "font_family"
+  default = "monospace"
+
+  [[desktop_widget.setting]]
+  key = "bar_link"
+  type = "int"
+  label_key = "bar_link"
+  default = 0
+  min = 0
+  max = 80
+
+[[widget]]
+id = "bar"
+entry = "bar.luau"
+
+  [[widget.setting]]
+  key = "show_text"
+  type = "bool"
+  label_key = "show_text"
+  description_key = "show_text_description"
+  default = true

@@ -16,6 +16,7 @@ their original IDs to preserve existing settings.
 | [Conky Forecast](conky-desk/#conky-forecast) | `ricardo/conky-forecast` |
 | [Conky Calendar](conky-desk/#conky-calendar) | `ricardo/conky-calendar` |
 | [Conky Now Playing](conky-desk/#conky-now-playing) | `ricardo/conky-music` |
+| [Conky Normandy](conky-normandy/) | `ricardo/conky-normandy` |
 
 `catalog.toml` is generated from the manifests and is required by Noctalia
 when this repository is used as a Git source. After a manifest/version change,

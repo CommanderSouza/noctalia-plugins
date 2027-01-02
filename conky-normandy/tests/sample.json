@@ -1,0 +1,505 @@
+{
+ "backup": {
+  "away": false,
+  "last_good": 1798842058,
+  "state": "good"
+ },
+ "change": {
+  "packages": 4,
+  "seconds_left": 271,
+  "stage": "trial",
+  "started": 1798851268,
+  "title": "Update the system"
+ },
+ "cpu": {
+  "load": 0.42,
+  "percent": 12,
+  "temperature": 44.0,
+  "threads": 8
+ },
+ "disk": {
+  "total": 1013612281856,
+  "used": 227633266688
+ },
+ "disks": [
+  {
+   "backup": false,
+   "checked": 1798841758,
+   "model": "NVMe 1 TB",
+   "state": "good",
+   "text": "healthy, 412 h of use, 1 % worn, 38 °C"
+  },
+  {
+   "backup": true,
+   "checked": 1798841758,
+   "model": "USB HDD 1 TB",
+   "state": "good",
+   "text": "healthy, 9120 h of use, 31 °C"
+  }
+ ],
+ "history": [
+  {
+   "cpu": 6,
+   "memory": 21,
+   "received": 30000,
+   "sent": 20000
+  },
+  {
+   "cpu": 13,
+   "memory": 21,
+   "received": 52648,
+   "sent": 27919
+  },
+  {
+   "cpu": 9,
+   "memory": 21,
+   "received": 32810,
+   "sent": 51676
+  },
+  {
+   "cpu": 16,
+   "memory": 21,
+   "received": 108000,
+   "sent": 31271
+  },
+  {
+   "cpu": 12,
+   "memory": 21,
+   "received": 55732,
+   "sent": 26704
+  },
+  {
+   "cpu": 8,
+   "memory": 21,
+   "received": 103520,
+   "sent": 37975
+  },
+  {
+   "cpu": 15,
+   "memory": 21,
+   "received": 118878,
+   "sent": 65084
+  },
+  {
+   "cpu": 11,
+   "memory": 21,
+   "received": 59320,
+   "sent": 48031
+  },
+  {
+   "cpu": 7,
+   "memory": 21,
+   "received": 62360,
+   "sent": 46816
+  },
+  {
+   "cpu": 14,
+   "memory": 21,
+   "received": 85512,
+   "sent": 61439
+  },
+  {
+   "cpu": 10,
+   "memory": 21,
+   "received": 86290,
+   "sent": 31900
+  },
+  {
+   "cpu": 6,
+   "memory": 21,
+   "received": 112208,
+   "sent": 78199
+  },
+  {
+   "cpu": 13,
+   "memory": 21,
+   "received": 730780,
+   "sent": 20336
+  },
+  {
+   "cpu": 9,
+   "memory": 21,
+   "received": 769520,
+   "sent": 38311
+  },
+  {
+   "cpu": 16,
+   "memory": 21,
+   "received": 795942,
+   "sent": 72124
+  },
+  {
+   "cpu": 12,
+   "memory": 21,
+   "received": 767560,
+   "sent": 61775
+  },
+  {
+   "cpu": 8,
+   "memory": 21,
+   "received": 731888,
+   "sent": 67264
+  },
+  {
+   "cpu": 15,
+   "memory": 21,
+   "received": 36440,
+   "sent": 28591
+  },
+  {
+   "cpu": 11,
+   "memory": 21,
+   "received": 38730,
+   "sent": 65756
+  },
+  {
+   "cpu": 7,
+   "memory": 21,
+   "received": 86272,
+   "sent": 58759
+  },
+  {
+   "cpu": 14,
+   "memory": 22,
+   "received": 46580,
+   "sent": 67600
+  },
+  {
+   "cpu": 10,
+   "memory": 22,
+   "received": 57168,
+   "sent": 32279
+  },
+  {
+   "cpu": 6,
+   "memory": 22,
+   "received": 75550,
+   "sent": 72796
+  },
+  {
+   "cpu": 13,
+   "memory": 22,
+   "received": 59240,
+   "sent": 69151
+  },
+  {
+   "cpu": 9,
+   "memory": 22,
+   "received": 55752,
+   "sent": 21344
+  },
+  {
+   "cpu": 16,
+   "memory": 22,
+   "received": 112600,
+   "sent": 49375
+  },
+  {
+   "cpu": 12,
+   "memory": 22,
+   "received": 97298,
+   "sent": 33244
+  },
+  {
+   "cpu": 8,
+   "memory": 22,
+   "received": 57360,
+   "sent": 32951
+  },
+  {
+   "cpu": 15,
+   "memory": 22,
+   "received": 40300,
+   "sent": 48496
+  },
+  {
+   "cpu": 11,
+   "memory": 22,
+   "received": 793632,
+   "sent": 79879
+  },
+  {
+   "cpu": 41,
+   "memory": 22,
+   "received": 784870,
+   "sent": 67100
+  },
+  {
+   "cpu": 48,
+   "memory": 22,
+   "received": 761528,
+   "sent": 70159
+  },
+  {
+   "cpu": 44,
+   "memory": 22,
+   "received": 771120,
+   "sent": 29056
+  },
+  {
+   "cpu": 40,
+   "memory": 22,
+   "received": 771160,
+   "sent": 63791
+  },
+  {
+   "cpu": 47,
+   "memory": 22,
+   "received": 109162,
+   "sent": 54364
+  },
+  {
+   "cpu": 43,
+   "memory": 22,
+   "received": 52640,
+   "sent": 60775
+  },
+  {
+   "cpu": 50,
+   "memory": 22,
+   "received": 39108,
+   "sent": 23024
+  },
+  {
+   "cpu": 46,
+   "memory": 22,
+   "received": 116080,
+   "sent": 61111
+  },
+  {
+   "cpu": 8,
+   "memory": 22,
+   "received": 61070,
+   "sent": 55036
+  },
+  {
+   "cpu": 15,
+   "memory": 22,
+   "received": 101592,
+   "sent": 64799
+  },
+  {
+   "cpu": 11,
+   "memory": 23,
+   "received": 105160,
+   "sent": 30400
+  },
+  {
+   "cpu": 7,
+   "memory": 23,
+   "received": 119288,
+   "sent": 71839
+  },
+  {
+   "cpu": 14,
+   "memory": 23,
+   "received": 101490,
+   "sent": 69116
+  },
+  {
+   "cpu": 10,
+   "memory": 23,
+   "received": 99280,
+   "sent": 22231
+  },
+  {
+   "cpu": 6,
+   "memory": 23,
+   "received": 70172,
+   "sent": 51184
+  },
+  {
+   "cpu": 13,
+   "memory": 23,
+   "received": 61680,
+   "sent": 35975
+  },
+  {
+   "cpu": 9,
+   "memory": 23,
+   "received": 731318,
+   "sent": 36604
+  },
+  {
+   "cpu": 16,
+   "memory": 23,
+   "received": 816600,
+   "sent": 53071
+  },
+  {
+   "cpu": 12,
+   "memory": 23,
+   "received": 795040,
+   "sent": 25376
+  },
+  {
+   "cpu": 8,
+   "memory": 23,
+   "received": 804152,
+   "sent": 73519
+  },
+  {
+   "cpu": 15,
+   "memory": 23,
+   "received": 801450,
+   "sent": 77500
+  },
+  {
+   "cpu": 11,
+   "memory": 23,
+   "received": 44448,
+   "sent": 37319
+  },
+  {
+   "cpu": 7,
+   "memory": 23,
+   "received": 70660,
+   "sent": 72976
+  },
+  {
+   "cpu": 14,
+   "memory": 23,
+   "received": 47600,
+   "sent": 64471
+  },
+  {
+   "cpu": 10,
+   "memory": 23,
+   "received": 112782,
+   "sent": 71804
+  },
+  {
+   "cpu": 6,
+   "memory": 23,
+   "received": 43720,
+   "sent": 34975
+  },
+  {
+   "cpu": 13,
+   "memory": 23,
+   "received": 67928,
+   "sent": 73984
+  },
+  {
+   "cpu": 9,
+   "memory": 23,
+   "received": 52920,
+   "sent": 68831
+  },
+  {
+   "cpu": 16,
+   "memory": 23,
+   "received": 46210,
+   "sent": 79516
+  },
+  {
+   "cpu": 12,
+   "memory": 23,
+   "received": 95312,
+   "sent": 46039
+  }
+ ],
+ "hostname": "normandy",
+ "level": "trouble",
+ "lines": [
+  {
+   "level": "trouble",
+   "text": "not running as it should: Retro games"
+  },
+  {
+   "level": "attention",
+   "text": "Update the system: on trial, 4:31 left"
+  },
+  {
+   "level": "attention",
+   "text": "1 patch waits for you"
+  }
+ ],
+ "memory": {
+  "total": 16106127360,
+  "used": 3649044480
+ },
+ "network": {
+  "received": 95312,
+  "sent": 46039
+ },
+ "nixos": "26.11.20261231",
+ "now": 1798851459,
+ "proposals": 1,
+ "running": 13,
+ "services": [
+  {
+   "id": "apps",
+   "state": "running",
+   "title": "Android apps"
+  },
+  {
+   "id": "books",
+   "state": "running",
+   "title": "Books"
+  },
+  {
+   "id": "claude",
+   "state": "running",
+   "title": "Claude Code"
+  },
+  {
+   "id": "dav",
+   "state": "running",
+   "title": "Calendars and contacts"
+  },
+  {
+   "id": "dns",
+   "state": "running",
+   "title": "Ad blocking"
+  },
+  {
+   "id": "files",
+   "state": "running",
+   "title": "Files"
+  },
+  {
+   "id": "games",
+   "state": "partly",
+   "title": "Retro games"
+  },
+  {
+   "id": "git",
+   "state": "running",
+   "title": "Git"
+  },
+  {
+   "id": "home",
+   "state": "running",
+   "title": "Home Assistant"
+  },
+  {
+   "id": "mail",
+   "state": "running",
+   "title": "Tuta mail"
+  },
+  {
+   "id": "ntfy",
+   "state": "running",
+   "title": "Notifications"
+  },
+  {
+   "id": "sync",
+   "state": "running",
+   "title": "Firefox Sync"
+  },
+  {
+   "id": "terraria",
+   "state": "running",
+   "title": "Terraria"
+  },
+  {
+   "id": "vault",
+   "state": "running",
+   "title": "Passwords"
+  }
+ ],
+ "uptime": 273720,
+ "version": 1,
+ "wanted": 14
+}
